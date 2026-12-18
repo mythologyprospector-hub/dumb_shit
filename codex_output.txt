@@ -1,9 +1,12 @@
-## Working state
+# Terminal Outcome v2 Review Package
 
-- Repository: `/home/jimmydev/projects/operations-center`
-- Git remote: `origin` → `mythologyprospector-hub/operations-center`
-- Branch: `codex/milestone-11-terminal-failure-recovery` — matches expected.
-- HEAD: `68dae2d116b5984c81e82404707dd45f8106f39d` — matches expected.
+## Repository state
+
+- Branch: `codex/milestone-11-terminal-failure-recovery`
+- HEAD: `68dae2d116b5984c81e82404707dd45f8106f39d`
+- No staged changes: `git diff --cached --stat` is empty.
+- Tracked changes against HEAD: **6 files changed, 681 insertions, 55 deletions**.
+- The full tracked diff below is the combined working-tree diff against HEAD, so it includes staged and unstaged changes. No staged changes are currently present.
 
 `git status --short`:
 
@@ -23,54 +26,104 @@
 ?? uv.lock
 ```
 
-Tracked diff summary: **6 files changed, 656 insertions, 55 deletions**.
+Feature-related untracked files are `src/operations_center/terminal_outcomes.py` and `docs/decisions/0004-terminal-outcome-contract-v2.md`. The other untracked files are environment files and bytecode caches; they are not included in the feature diff.
 
-Untracked files relevant to this implementation are `src/operations_center/terminal_outcomes.py` and `docs/decisions/0004-terminal-outcome-contract-v2.md`. The other untracked files are `.python-version`, `pyproject.toml`, `uv.lock`, and the listed bytecode caches. They were not modified during this read-only review.
+## Latest test result
 
-## Findings
+Command:
 
-### 1. Documentation says legacy-only outcomes normalize to unknown, but the reader returns `None`
+```text
+PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider
+```
 
-**Severity: low — confirmed documentation mismatch**
+Result: **113 passed, 1 skipped in 0.47s**.
 
-- [TERMINAL_SESSION_CONTRACT.md:68](/home/jimmydev/projects/operations-center/docs/TERMINAL_SESSION_CONTRACT.md:68) says readers without a v2 row “normalize v2 outcome to unknown.”
-- [terminal.py:357-366](/home/jimmydev/projects/operations-center/src/operations_center/terminal.py:357) actually returns `terminal_outcome_v2: None` when no v2 row exists.
+## Commit, push, and merge status
 
-This does preserve historical data without inventing classifications, but `None` is not a normalized unknown outcome. Correct the documentation to say legacy-only rows have no v2 record and are exposed as `None`, or change the reader to return an explicit unknown-shaped object.
+Nothing has been committed, pushed, or merged since the previous review. HEAD remains unchanged, and the changes are still uncommitted in the working tree.
 
-### 2. The exact util-linux footer and `--return` behavior remain unverified against a real recorder
+## Complete tracked diff against HEAD
 
-**Severity: informational — acceptance question, not a confirmed defect**
+### `docs/REPOSITORY_PLAN.md`
 
-- [terminal.py:29-33](/home/jimmydev/projects/operations-center/src/operations_center/terminal.py:29) requires a particular English-language start/footer format, including `COMMAND_EXIT_CODE`.
-- [terminal.py:62-80](/home/jimmydev/projects/operations-center/src/operations_center/terminal.py:62) parses that format and treats absent framing as incomplete.
-- [terminal.py:522-530](/home/jimmydev/projects/operations-center/src/operations_center/terminal.py:522) requires footer status to match `Popen.wait()` before recording `recorder_reported` shell evidence.
+```diff
+diff --git a/docs/REPOSITORY_PLAN.md b/docs/REPOSITORY_PLAN.md
+index 1dae524..fd8bec9 100644
+--- a/docs/REPOSITORY_PLAN.md
++++ b/docs/REPOSITORY_PLAN.md
+@@ -93,7 +93,7 @@ No network reporting, automatic upload, remote execution, global terminal hook,
+ 
+ ## Milestone 11: terminal failure and recovery verification
+ 
+-**Automated lifecycle verification implemented; Bucky acceptance remains pending.** Deterministic fake-recorder tests exercise preflight, private artifact reservation, session initialization, recorder launch and identity persistence, normal/nonzero/signal exits, Ctrl-C cleanup, artifact integrity states, output limits, metadata-finalization failures, and transcript failures. A confirmed recorder exit with an unavailable or empty raw output is finalized as recording failure without inventing a digest. If recorder exit cannot be confirmed, artifacts are left untouched and the database remains `running`; if metadata finalization fails, the receipt reports an unfinalized outcome and exits nonzero. A post-finalization transcript failure cannot alter the raw artifacts or session integrity fields. See the [Local Terminal Session Contract](TERMINAL_SESSION_CONTRACT.md) for the distinction between automated verification and the still-required manual Bucky acceptance matrix.
++**Outcome contract v2 and automated lifecycle verification implemented; Bucky acceptance remains pending.** The additive `terminal_outcomes_v2` table separates shell completion evidence, util-linux recorder status, recording integrity, and evidence quality without rewriting legacy rows. util-linux `script` remains the recorder. A recorder return code is never labeled direct Bash wait evidence; signal-shaped `128 + signal` values remain ambiguous. Unknown outcomes and integrity are explicit in v2. Database finalization failure leaves artifacts intact and evidence unresolved; this phase has no sidecar or automatic reconstruction. Tests exercise schema constraints, foreign-key enforcement, legacy compatibility, and recorder lifecycle behavior. See the [Local Terminal Session Contract](TERMINAL_SESSION_CONTRACT.md) and [Decision 0004](decisions/0004-terminal-outcome-contract-v2.md). Real PTY and Bucky acceptance remain pending.
+```
 
-The fail-closed behavior is appropriate. The fake-recorder tests cannot establish compatibility with the installed util-linux version, locale, framing variants, or the real status semantics. The docs correctly leave real `script`/PTY behavior pending. Before relying on this classification, acceptance should capture normal exits, nonzero exits, and signal-shaped exits with the supported util-linux version and verify the exact footer and wait values.
+### `docs/TERMINAL_SESSION_CONTRACT.md`
 
-### 3. Some SQL constraint tests do not isolate the evidence-source mismatch they name
-
-**Severity: low — test coverage gap**
-
-- [test_terminal.py:113-141](/home/jimmydev/projects/operations-center/tests/test_terminal.py:113) applies invalid source/quality updates to the initial row, whose shell state is `not_started`.
-- For example, the `direct` plus `util_linux_script_return` update fails both the shell-state requirement and source requirement. The test therefore does not independently demonstrate that the source mismatch alone is rejected.
-- The same issue applies to the invalid `recorder_reported`/direct source and `ambiguous`/direct source cases.
-
-The DDL does constrain these combinations, and valid evidence combinations are exercised at [test_terminal.py:144-175](/home/jimmydev/projects/operations-center/tests/test_terminal.py:144). To make the negative tests conclusive, first set each row to an otherwise valid state for the quality under test, then attempt only the contradictory source update. Invalid CHECK combinations are tested with `UPDATE`; the invalid `INSERT` currently tests the foreign key, not a CHECK constraint.
-
-### 4. No other confirmed lifecycle or transaction defect found in the reviewed paths
-
-**Severity: informational**
-
-The implementation initializes both states as `not_started`, persists recorder `running` only after `Popen` succeeds, and does not claim that this proves Bash startup. Finalization updates the legacy row, v2 row, and finish event through the same connection context in [_record_finish](/home/jimmydev/projects/operations-center/src/operations_center/terminal.py:277). The unresolved path does not inspect artifacts if recorder wait is unconfirmed.
-
-The database finalization failure path leaves the transaction uncommitted, preserves the artifact files, and avoids generating a transcript. The code and docs also state that in-memory evidence is lost and must not be reconstructed. The tests cover both rollback and artifact preservation.
-
-`connect_db` and `connect_readonly_db` enable and verify foreign keys in [store.py:75-108](/home/jimmydev/projects/operations-center/src/operations_center/store.py:75). Those are the only production `sqlite3.connect` calls found under `src/operations_center`.
-
-The review did not run tests or perform PTY experiments. The previously reported test run is not independent verification for this review.
-
-## Complete tracked diff
+```diff
+diff --git a/docs/TERMINAL_SESSION_CONTRACT.md b/docs/TERMINAL_SESSION_CONTRACT.md
+index 6e9d864..5e91490 100644
+--- a/docs/TERMINAL_SESSION_CONTRACT.md
++++ b/docs/TERMINAL_SESSION_CONTRACT.md
+@@ -1,6 +1,6 @@
+ # Local Terminal Session Contract (proposed)
+ 
+-**Status:** Initial prototype implemented; process liveness observation and optional visual transcript added; not accepted for daily use
++**Status:** Initial prototype, process liveness observation, optional visual transcript, and outcome contract v2 implemented; not accepted for daily use
+ **Owner:** Operations Center  
+ **Initial target:** Replace the World Seed interactive journaled-terminal launcher  
+ **Capture mode:** Explicitly enrolled interactive shell only  
+@@ -39,8 +39,8 @@ A versioned session record should include:
+ | `shell_executable` | Executable used to launch the shell. |
+ | `working_directory` | Optional local context; avoid exporting it by default. |
+ | `timing_locator` | Local util-linux timing artifact. |
+-| `completion_state` | `running`, `completed`, `interrupted`, or `failed`. |
+-| `exit_code` | Shell exit status when known; otherwise absent/unknown. |
++| `completion_state` | Legacy compatibility field: `running`, `completed`, `interrupted`, or `failed`. New outcome readers use `terminal_outcomes_v2`. |
++| `exit_code` | Legacy recorder/adapter return value. It is not consistently a direct Bash wait status. |
+ | `artifact_bytes` | Number of raw output bytes captured. |
+ | `artifact_sha256` | Digest of the exact raw bytes stored. |
+ | `artifact_locator` | Local path or opaque local artifact ID. |
+@@ -51,7 +51,27 @@ A versioned session record should include:
+ 
+ The prototype stores session metadata in SQLite and keeps the output and timing artifacts in separate local files. util-linux `script` stores the PTY output in a typescript file with its own start/finish framing messages; `--quiet` suppresses those messages on the terminal but does not remove them from the file. The prototype's `artifact_bytes` and `artifact_sha256` therefore describe the complete stored typescript artifact, framing included—not a claimed raw-PTY-only byte count or digest. End-to-end fidelity and timing/replay behavior remain Bucky acceptance tests.
+ 
+-Completion classification preserves the recorder's returned status. On POSIX, `subprocess.Popen.wait()` reports signal termination with a negative return code, which is classified as `interrupted`; caught `KeyboardInterrupt` is also classified as `interrupted`. Positive exit statuses remain ordinary completed exits, including values that resemble `128 + signal`: this contract does not define that shell convention as evidence of signal termination.
++The legacy completion classification preserves existing behavior and must not be read as direct shell evidence. The version 2 outcome contract is stored separately in `terminal_outcomes_v2`; it does not rewrite or reinterpret existing rows.
++
++## Terminal outcome contract v2
++
++The additive `terminal_outcomes_v2` companion table separates shell completion, recorder lifecycle/status, artifact integrity, and shell-outcome evidence quality. New rows start with shell and recorder states `not_started`, recording integrity `not_checked`, and evidence quality `unknown`. The legacy `recording_state` cannot represent `not_checked`, so new sessions project this initial period as `incomplete`; v2 is authoritative. The recorder transitions to `running` only after `script` launch succeeds. The current `script` interface does not provide an independent Bash-start handshake, so the adapter does not claim the shell is `running` while only recorder launch is confirmed; it records the shell state as `unknown` until a supported outcome is available.
++
++Shell completion is `not_started`, `running`, `exited`, `signaled`, or `unknown`. A normal exit requires `shell_exit_code` and no `shell_signal`; signal termination requires `shell_signal` and no exit code. A `script --return` result is never direct shell evidence. Unambiguous normal child results may be recorded as `recorder_reported`. A signal-shaped `128 + signal` result is `ambiguous`, leaves shell completion `unknown`, and carries neither shell exit code nor signal. Direct evidence is reserved for an actual wait result for Bash itself.
++
++Recorder state is `not_started`, `running`, `closed`, `failed`, or `unknown`. `closed` requires an observed recorder wait result (`exited` or `signaled`) from Python waiting on `script`. A recorder launch failure before a waitable child exists is `failed`; a wait status that cannot be confirmed is `unknown`. Recorder status never substitutes for shell status.
++
++Recording integrity is `not_checked`, `healthy`, `incomplete`, `failed`, or `unknown`. `healthy` requires a closed recorder and readable, nonempty required artifacts whose util-linux framing and timing format checks pass, whose timing byte counts match the framed PTY output, and whose measured artifact byte count and digest are recorded. A known truncation or missing/empty timing file with usable output is `incomplete`; established unreadable, empty required output or invalid/mismatched timing data is `failed`. `unknown` means evidence is insufficient to establish integrity. Recorder termination alone does not establish artifact integrity.
++
++Evidence quality is `direct`, `recorder_reported`, `ambiguous`, or `unknown`. Direct requires a direct Bash wait source; recorder-reported requires the documented `script --return` source and an unambiguous normal exit; ambiguous requires evidence supporting multiple possible shell outcomes; unknown means no usable shell outcome evidence. SQLite checks enforce state, source, and nullability consistency. Application logic remains responsible for establishing that the evidence source actually corresponds to the claimed process and for only marking artifacts healthy after verification.
++
++The v2 table is created additively and only receives rows for new sessions. Existing session rows and events are not backfilled or rewritten. New readers prefer v2; for a legacy-only session without a v2 row, `read_terminal_sessions()` returns `terminal_outcome_v2: None` and exposes the legacy fields unchanged. It does not synthesize an unknown-shaped v2 record. Old readers continue to read the unchanged legacy fields, where `running` may mean unresolved rather than currently live. Read-time process liveness does not change outcome states.
++
++Session creation and the initial v2 row are committed together. Recorder launch-state updates are separate and do not imply Bash startup. Final shell/recorder outcome, integrity result, legacy projection, and finish event are written in one SQLite transaction after recorder closure and artifact checks. Transcript generation remains downstream of committed finalization.
++
++If finalization fails, its transaction rolls back. Raw artifacts are preserved and the session remains unresolved for operator review. This phase has no status sidecar: evidence held only in memory is lost. Do not reconstruct it later from PID disappearance, artifact presence, timestamps, prompt text, or terminal output. No automatic finalization or recovery occurs.
++
++Every application SQLite connection, including read-only connections, enables and verifies foreign-key enforcement with `PRAGMA foreign_keys = ON;`. Foreign-key enforcement is connection-local; the schema's `ON DELETE RESTRICT` relationship is effective only on connections with that pragma enabled.
+ 
+ ## Derived visual transcript
+ 
+@@ -89,6 +109,8 @@ Liveness is a current observation, not permanent session history. It does not es
+ 
+ Automated tests now exercise metadata lifecycle, artifact references and hashes, private-directory enforcement, read-only listing, process identity/liveness, startup refusal, and the output-only recorder lifecycle with a controlled fake process. They cover initialization and reservation failures, launch and identity-persistence failures, normal/nonzero/signal exits, Ctrl-C handling, missing/empty/timing-limited artifacts, output-limit reporting, finalization failure, and transcript failure after finalization. These tests do not exercise a real PTY, the operating system's `script` implementation, or Bucky's terminal behavior. The adapter is not accepted for daily use until the following manual tests are performed in a disposable terminal with synthetic output:
+ 
++Outcome v2 tests additionally exercise SQLite state/status/source constraints with invalid updates, foreign-key enforcement on application connections, unresolved outcomes, legacy-row preservation, and the independent shell/recorder/integrity dimensions. They remain synthetic lifecycle tests and do not establish direct Bash wait evidence from util-linux `script`.
++
+ 1. Normal startup and interactive input/output.
+ 2. Standard shell startup files and expected shell selection.
+ 3. Window resize propagation.
+```
 
 ### `src/operations_center/store.py`
 
@@ -113,9 +166,10 @@ index 0b57f0e..dcebde6 100644
 +    except BaseException:
 +        connection.close()
 +        raise
-     return connection
++    return connection
  
  
+ def record_event(
 @@ -317,9 +343,7 @@ def get_events(database: str | Path, proposal_id: str) -> list[dict[str, Any]]:
  
  def read_world_state(database: str | Path) -> dict[str, list[dict[str, Any]]]:
@@ -699,7 +753,7 @@ index 462cafb..7a3e65e 100644
 
 ```diff
 diff --git a/tests/test_terminal.py b/tests/test_terminal.py
-index c9457cc..c2d20e3 100644
+index c9457cc..be5a69c 100644
 --- a/tests/test_terminal.py
 +++ b/tests/test_terminal.py
 @@ -10,9 +10,11 @@ from pathlib import Path
@@ -739,7 +793,7 @@ index c9457cc..c2d20e3 100644
  
      sessions = read_terminal_sessions(database)
      assert len(sessions) == 1
-@@ -58,6 +72,109 @@ def test_terminal_session_reader_is_read_only_and_empty_before_first_session(tmp_path):
+@@ -58,6 +72,134 @@ def test_terminal_session_reader_is_read_only_and_empty_before_first_session(tmp_path):
      before = database.stat().st_mtime_ns
      assert read_terminal_sessions(database) == []
      assert database.stat().st_mtime_ns == before
@@ -798,9 +852,6 @@ index c9457cc..c2d20e3 100644
 +        "UPDATE terminal_outcomes_v2 SET recorder_state='running', recorder_wait_kind='unknown'",
 +        "UPDATE terminal_outcomes_v2 SET outcome_evidence_quality='invalid'",
 +        "UPDATE terminal_outcomes_v2 SET outcome_evidence_json='not-json'",
-+        "UPDATE terminal_outcomes_v2 SET outcome_evidence_quality='direct', outcome_evidence_source='util_linux_script_return'",
-+        "UPDATE terminal_outcomes_v2 SET outcome_evidence_quality='recorder_reported', outcome_evidence_source='direct_shell_waitpid'",
-+        "UPDATE terminal_outcomes_v2 SET outcome_evidence_quality='ambiguous', outcome_evidence_source='direct_shell_waitpid'",
 +        "UPDATE terminal_outcomes_v2 SET outcome_evidence_quality='unknown', outcome_evidence_source='util_linux_script_return'",
 +        "UPDATE terminal_outcomes_v2 SET recording_integrity_state='healthy'",
 +    ],
@@ -848,10 +899,38 @@ index c9457cc..c2d20e3 100644
 +        )
 +
 +
++@pytest.mark.parametrize(
++    ("quality", "shell_state", "shell_exit_code", "source", "bad_source"),
++    [
++        ("direct", "exited", 0, "direct_shell_waitpid", "util_linux_script_return"),
++        ("recorder_reported", "exited", 0, "util_linux_script_return", "direct_shell_waitpid"),
++        ("ambiguous", "unknown", None, "util_linux_script_return", "direct_shell_waitpid"),
++        ("unknown", "not_started", None, "none", "util_linux_script_return"),
++    ],
++)
++def test_evidence_quality_rejects_only_contradictory_source(
++    tmp_path, quality, shell_state, shell_exit_code, source, bad_source
++):
++    database, session_id = _create_v2_session(tmp_path)
++    with connect_db(database) as connection:
++        connection.execute(
++            """UPDATE terminal_outcomes_v2 SET
++               shell_completion_state=?, shell_exit_code=?, outcome_evidence_quality=?,
++               outcome_evidence_source=?, outcome_evidence_summary=? WHERE session_id=?""",
++            (shell_state, shell_exit_code, quality, source,
++             "evidence classification fixture", session_id),
++        )
++        with pytest.raises(sqlite3.IntegrityError):
++            connection.execute(
++                "UPDATE terminal_outcomes_v2 SET outcome_evidence_source=? WHERE session_id=?",
++                (bad_source, session_id),
++            )
++
++
  def test_private_session_directory_rejects_group_or_world_access(tmp_path):
      directory = tmp_path / "sessions"
      _private_directory(directory)
-@@ -98,10 +215,26 @@ class _InteractiveText(io.StringIO):
+@@ -98,10 +240,26 @@ class _InteractiveText(io.StringIO):
          return True
  
  
@@ -879,7 +958,7 @@ index c9457cc..c2d20e3 100644
      """Run the real adapter lifecycle around a fake recorder and disposable artifacts."""
      database = tmp_path / "terminal.sqlite3"
      register_participant(database, "operator", "human", "Synthetic operator")
-@@ -129,17 +262,25 @@ def _prepare_terminal_run(monkeypatch, tmp_path, *, wait_result=0, wait_error=None,
+@@ -129,17 +287,25 @@ def _prepare_terminal_run(monkeypatch, tmp_path, *, wait_result=0, wait_error=No
  
          def wait(self):
              state["wait"] += 1
@@ -907,7 +986,7 @@ index c9457cc..c2d20e3 100644
  
          def kill(self):
              state["kill"] += 1
-@@ -213,6 +354,10 @@ def test_recorder_launch_failure_is_finalized_as_failed(tmp_path, monkeypatch):
+@@ -213,6 +379,10 @@ def test_recorder_launch_failure_is_finalized_as_failed(tmp_path, monkeypatch):
      row = read_terminal_sessions(database)[0]
      assert row["completion_state"] == "failed"
      assert row["recording_state"] == "failed"
@@ -918,7 +997,7 @@ index c9457cc..c2d20e3 100644
      assert row["artifact_sha256"] == hashlib.sha256(b"").hexdigest()
      assert state["popen"] == 1 and state["wait"] == 0
      assert "recorder launch failed" in (row["failure_reason"] or "")
-@@ -231,6 +376,8 @@ def test_recorder_identity_persistence_failure_does_not_skip_recording(
+@@ -231,6 +401,8 @@ def test_recorder_identity_persistence_failure_does_not_skip_recording(
      assert row["completion_state"] == "completed"
      assert row["recording_state"] == "healthy"
      assert state["wait"] == 1
@@ -927,7 +1006,7 @@ index c9457cc..c2d20e3 100644
      assert "identity could not be stored" in state["stdout"].getvalue()
  
  
-@@ -239,6 +386,9 @@ def test_exit_status_and_completion_state_are_recorded_separately(
+@@ -239,6 +411,9 @@ def test_exit_status_and_completion_state_are_recorded_separately(
      [(0, "completed", 0), (7, "completed", 7),
       (1, "completed", 1), (2, "completed", 2),
       (3, "completed", 3), (15, "completed", 15),
@@ -937,7 +1016,7 @@ index c9457cc..c2d20e3 100644
       (-signal.SIGHUP, "interrupted", -signal.SIGHUP),
       (-signal.SIGINT, "interrupted", -signal.SIGINT),
       (-signal.SIGQUIT, "interrupted", -signal.SIGQUIT),
-@@ -252,10 +402,34 @@ def test_exit_status_and_completion_state_are_recorded_separately(
+@@ -252,10 +427,34 @@ def test_exit_status_and_completion_state_are_recorded_separately(
      assert run_terminal_session(database, artifact_dir=artifact_dir) == expected_exit
      row = read_terminal_sessions(database)[0]
      assert row["completion_state"] == expected_completion
@@ -974,7 +1053,7 @@ index c9457cc..c2d20e3 100644
  
  
  def test_keyboard_interrupt_kills_and_waits_for_recorder_then_finalizes(
-@@ -267,8 +441,13 @@ def test_keyboard_interrupt_kills_and_waits_for_recorder_then_finalizes(
+@@ -267,8 +466,13 @@ def test_keyboard_interrupt_kills_and_waits_for_recorder_then_finalizes(
      assert run_terminal_session(database, artifact_dir=artifact_dir) == 130
      row = read_terminal_sessions(database)[0]
      assert row["completion_state"] == "interrupted"
@@ -989,7 +1068,7 @@ index c9457cc..c2d20e3 100644
      assert state["kill"] == 1 and state["wait"] == 2
  
  
-@@ -282,6 +461,10 @@ def test_uncertain_recorder_exit_does_not_finalize_or_read_artifacts(tmp_path, monkeypatch):
+@@ -282,6 +486,10 @@ def test_uncertain_recorder_exit_does_not_finalize_or_read_artifacts(tmp_path, monkeypatch):
      assert row["completion_state"] == "running"
      assert row["ended_at"] is None
      assert row["artifact_sha256"] is None
@@ -1000,7 +1079,7 @@ index c9457cc..c2d20e3 100644
      assert state["kill"] == 1 and state["wait"] == 2
      assert state["output"].stat().st_size == 0
      assert "outcome not finalized" in state["stdout"].getvalue()
-@@ -311,7 +494,52 @@ def test_missing_empty_and_output_limited_artifacts_are_not_healthy(
+@@ -311,7 +519,52 @@ def test_missing_empty_and_output_limited_artifacts_are_not_healthy(
          assert row["artifact_bytes"] == 0
          assert "output artifact unavailable" in row["failure_reason"]
      elif artifact_output:
@@ -1054,7 +1133,7 @@ index c9457cc..c2d20e3 100644
  
  
  def test_finalization_failure_receipt_does_not_claim_completion(tmp_path, monkeypatch):
-@@ -321,9 +549,12 @@ def test_finalization_failure_receipt_does_not_claim_completion(tmp_path, monkeypatch):
+@@ -321,9 +574,12 @@ def test_finalization_failure_receipt_does_not_claim_completion(tmp_path, monkeypatch):
      assert run_terminal_session(database, artifact_dir=artifact_dir) == 1
      row = read_terminal_sessions(database)[0]
      assert row["completion_state"] == "running"
@@ -1069,7 +1148,7 @@ index c9457cc..c2d20e3 100644
      assert "transcript not generated" in state["stdout"].getvalue()
      assert state["wait"] == 1
  
-@@ -339,7 +570,7 @@ def test_transcript_failure_preserves_finalized_raw_recording_and_hashes(
+@@ -339,7 +595,7 @@ def test_transcript_failure_preserves_finalized_raw_recording_and_hashes(
      row = read_terminal_sessions(database)[0]
      output = Path(row["artifact_locator"])
      timing = Path(row["timing_locator"])
@@ -1078,7 +1157,7 @@ index c9457cc..c2d20e3 100644
      assert timing.read_bytes() == b"0.1 16\n"
      assert hashlib.sha256(output.read_bytes()).hexdigest() == row["artifact_sha256"]
      assert row["completion_state"] == "completed"
-@@ -519,6 +750,7 @@ def test_legacy_session_without_identity_remains_readable_and_migration_preserve(self):
+@@ -519,6 +775,7 @@ def test_legacy_session_without_identity_remains_readable_and_migration_preserve(self):
      assert legacy_view["completion_state"] == "running"
      assert legacy_view["process_liveness"]["launcher"]["state"] == "unknown"
      assert legacy_view["process_liveness"]["recorder"]["state"] == "unknown"
@@ -1086,7 +1165,7 @@ index c9457cc..c2d20e3 100644
  
      _record_start(database, "new-session", "/bin/bash", str(tmp_path),
                    tmp_path / "new.typescript", tmp_path / "new.timing", None)
-@@ -526,6 +758,8 @@ def test_legacy_session_without_identity_remains_readable_and_migration_preserve(self):
+@@ -526,6 +783,8 @@ def test_legacy_session_without_identity_remains_readable_and_migration_preserve(self):
      assert sessions["legacy-session"]["completion_state"] == "running"
      assert sessions["legacy-session"]["recording_state"] == "healthy"
      assert sessions["legacy-session"]["process_liveness"]["launcher"]["state"] == "unknown"
@@ -1097,88 +1176,7 @@ index c9457cc..c2d20e3 100644
      assert timing.read_bytes() == before_timing
 ```
 
-### `docs/TERMINAL_SESSION_CONTRACT.md`
-
-```diff
-diff --git a/docs/TERMINAL_SESSION_CONTRACT.md b/docs/TERMINAL_SESSION_CONTRACT.md
-index 6e9d864..1e166a3 100644
---- a/docs/TERMINAL_SESSION_CONTRACT.md
-+++ b/docs/TERMINAL_SESSION_CONTRACT.md
-@@ -1,6 +1,6 @@
- # Local Terminal Session Contract (proposed)
- 
--**Status:** Initial prototype implemented; process liveness observation and optional visual transcript added; not accepted for daily use
-+**Status:** Initial prototype, process liveness observation, optional visual transcript, and outcome contract v2 implemented; not accepted for daily use
- **Owner:** Operations Center  
- **Initial target:** Replace the World Seed interactive journaled-terminal launcher  
- **Capture mode:** Explicitly enrolled interactive shell only  
-@@ -39,8 +39,8 @@ A versioned session record should include:
- | `shell_executable` | Executable used to launch the shell. |
- | `working_directory` | Optional local context; avoid exporting it by default. |
- | `timing_locator` | Local util-linux timing artifact. |
--| `completion_state` | `running`, `completed`, `interrupted`, or `failed`. |
--| `exit_code` | Shell exit status when known; otherwise absent/unknown. |
-+| `completion_state` | Legacy compatibility field: `running`, `completed`, `interrupted`, or `failed`. New outcome readers use `terminal_outcomes_v2`. |
-+| `exit_code` | Legacy recorder/adapter return value. It is not consistently a direct Bash wait status. |
- | `artifact_bytes` | Number of raw output bytes captured. |
- | `artifact_sha256` | Digest of the exact raw bytes stored. |
- | `artifact_locator` | Local path or opaque local artifact ID. |
-@@ -51,7 +51,27 @@ A versioned session record should include:
- 
- The prototype stores session metadata in SQLite and keeps the output and timing artifacts in separate local files. util-linux `script` stores the PTY output in a typescript file with its own start/finish framing messages; `--quiet` suppresses those messages on the terminal but does not remove them from the file. The prototype's `artifact_bytes` and `artifact_sha256` therefore describe the complete stored typescript artifact, framing included—not a claimed raw-PTY-only byte count or digest. End-to-end fidelity and timing/replay behavior remain Bucky acceptance tests.
- 
--Completion classification preserves the recorder's returned status. On POSIX, `subprocess.Popen.wait()` reports signal termination with a negative return code, which is classified as `interrupted`; caught `KeyboardInterrupt` is also classified as `interrupted`. Positive exit statuses remain ordinary completed exits, including values that resemble `128 + signal`: this contract does not define that shell convention as evidence of signal termination.
-+The legacy completion classification preserves existing behavior and must not be read as direct shell evidence. The version 2 outcome contract is stored separately in `terminal_outcomes_v2`; it does not rewrite or reinterpret existing rows.
-+
-+## Terminal outcome contract v2
-+
-+The additive `terminal_outcomes_v2` companion table separates shell completion, recorder lifecycle/status, artifact integrity, and shell-outcome evidence quality. New rows start with shell and recorder states `not_started`, recording integrity `not_checked`, and evidence quality `unknown`. The legacy `recording_state` cannot represent `not_checked`, so new sessions project this initial period as `incomplete`; v2 is authoritative. The recorder transitions to `running` only after `script` launch succeeds. The current `script` interface does not provide an independent Bash-start handshake, so the adapter does not claim the shell is `running` while only recorder launch is confirmed; it records the shell state as `unknown` until a supported outcome is available.
-+
-+Shell completion is `not_started`, `running`, `exited`, `signaled`, or `unknown`. A normal exit requires `shell_exit_code` and no `shell_signal`; signal termination requires `shell_signal` and no exit code. A `script --return` result is never direct shell evidence. Unambiguous normal child results may be recorded as `recorder_reported`. A signal-shaped `128 + signal` result is `ambiguous`, leaves shell completion `unknown`, and carries neither shell exit code nor signal. Direct evidence is reserved for an actual wait result for Bash itself.
-+
-+Recorder state is `not_started`, `running`, `closed`, `failed`, or `unknown`. `closed` requires an observed recorder wait result (`exited` or `signaled`) from Python waiting on `script`. A recorder launch failure before a waitable child exists is `failed`; a wait status that cannot be confirmed is `unknown`. Recorder status never substitutes for shell status.
-+
-+Recording integrity is `not_checked`, `healthy`, `incomplete`, `failed`, or `unknown`. `healthy` requires a closed recorder and readable, nonempty required artifacts whose util-linux framing and timing format checks pass, whose timing byte counts match the framed PTY output, and whose measured artifact byte count and digest are recorded. A known truncation or missing/empty timing file with usable output is `incomplete`; established unreadable, empty required output or invalid/mismatched timing data is `failed`. `unknown` means evidence is insufficient to establish integrity. Recorder termination alone does not establish artifact integrity.
-+
-+Evidence quality is `direct`, `recorder_reported`, `ambiguous`, or `unknown`. Direct requires a direct Bash wait source; recorder-reported requires the documented `script --return` source and an unambiguous normal exit; ambiguous requires evidence supporting multiple possible shell outcomes; unknown means no usable shell outcome evidence. SQLite checks enforce state, source, and nullability consistency. Application logic remains responsible for establishing that the evidence source actually corresponds to the claimed process and for only marking artifacts healthy after verification.
-+
-+The v2 table is created additively and only receives rows for new sessions. Existing session rows and events are not backfilled or rewritten. New readers prefer v2; without a v2 row they show legacy values separately and normalize v2 outcome to unknown. Old readers continue to read the unchanged legacy fields, where `running` may mean unresolved rather than currently live. Read-time process liveness does not change outcome states.
-+
-+Session creation and the initial v2 row are committed together. Recorder launch-state updates are separate and do not imply Bash startup. Final shell/recorder outcome, integrity result, legacy projection, and finish event are written in one SQLite transaction after recorder closure and artifact checks. Transcript generation remains downstream of committed finalization.
-+
-+If finalization fails, its transaction rolls back. Raw artifacts are preserved and the session remains unresolved for operator review. This phase has no status sidecar: evidence held only in memory is lost. Do not reconstruct it later from PID disappearance, artifact presence, timestamps, prompt text, or terminal output. No automatic finalization or recovery occurs.
-+
-+Every application SQLite connection, including read-only connections, enables and verifies foreign-key enforcement with `PRAGMA foreign_keys = ON;`. Foreign-key enforcement is connection-local; the schema's `ON DELETE RESTRICT` relationship is effective only on connections with that pragma enabled.
- 
- ## Derived visual transcript
- 
-@@ -89,6 +109,8 @@ Liveness is a current observation, not permanent session history. It does not es
- 
- Automated tests now exercise metadata lifecycle, artifact references and hashes, private-directory enforcement, read-only listing, process identity/liveness, startup refusal, and the output-only recorder lifecycle with a controlled fake process. They cover initialization and reservation failures, launch and identity-persistence failures, normal/nonzero/signal exits, Ctrl-C handling, missing/empty/timing-limited artifacts, output-limit reporting, finalization failure, and transcript failure after finalization. These tests do not exercise a real PTY, the operating system's `script` implementation, or Bucky's terminal behavior. The adapter is not accepted for daily use until the following manual tests are performed in a disposable terminal with synthetic output:
- 
-+Outcome v2 tests additionally exercise SQLite state/status/source constraints with invalid updates, foreign-key enforcement on application connections, unresolved outcomes, legacy-row preservation, and the independent shell/recorder/integrity dimensions. They remain synthetic lifecycle tests and do not establish direct Bash wait evidence from util-linux `script`.
-+
- 1. Normal startup and interactive input/output.
- 2. Standard shell startup files and expected shell selection.
- 3. Window resize propagation.
-```
-
-### `docs/REPOSITORY_PLAN.md`
-
-```diff
-diff --git a/docs/REPOSITORY_PLAN.md b/docs/REPOSITORY_PLAN.md
-index 1dae524..fd8bec9 100644
---- a/docs/REPOSITORY_PLAN.md
-+++ b/docs/REPOSITORY_PLAN.md
-@@ -93,7 +93,7 @@ No network reporting, automatic upload, remote execution, global terminal hook,
- 
- ## Milestone 11: terminal failure and recovery verification
- 
--**Automated lifecycle verification implemented; Bucky acceptance remains pending.** Deterministic fake-recorder tests exercise preflight, private artifact reservation, session initialization, recorder launch and identity persistence, normal/nonzero/signal exits, Ctrl-C cleanup, artifact integrity states, output limits, metadata-finalization failures, and transcript failures. A confirmed recorder exit with an unavailable or empty raw output is finalized as recording failure without inventing a digest. If recorder exit cannot be confirmed, artifacts are left untouched and the database remains `running`; if metadata finalization fails, the receipt reports an unfinalized outcome and exits nonzero. A post-finalization transcript failure cannot alter the raw artifacts or session integrity fields. See the [Local Terminal Session Contract](TERMINAL_SESSION_CONTRACT.md) for the distinction between automated verification and the still-required manual Bucky acceptance matrix.
-+**Outcome contract v2 and automated lifecycle verification implemented; Bucky acceptance remains pending.** The additive `terminal_outcomes_v2` table separates shell completion evidence, util-linux recorder status, recording integrity, and evidence quality without rewriting legacy rows. util-linux `script` remains the recorder. A recorder return code is never labeled direct Bash wait evidence; signal-shaped `128 + signal` values remain ambiguous. Unknown outcomes and integrity are explicit in v2. Database finalization failure leaves artifacts intact and evidence unresolved; this phase has no sidecar or automatic reconstruction. Tests exercise schema constraints, foreign-key enforcement, legacy compatibility, and recorder lifecycle behavior. See the [Local Terminal Session Contract](TERMINAL_SESSION_CONTRACT.md) and [Decision 0004](decisions/0004-terminal-outcome-contract-v2.md). Real PTY and Bucky acceptance remain pending.
-```
-
-## Complete contents of new files
+## Feature-related untracked file contents
 
 ### `src/operations_center/terminal_outcomes.py`
 
@@ -1328,7 +1326,7 @@ def outcome_update_values(outcome: dict[str, Any]) -> tuple[Any, ...]:
 ```markdown
 # Decision 0004: Versioned terminal outcome records
 
-**Status:** Approved for implementation
+**Status:** Architectural direction approved; implementation review pending
 **Date:** 2026-12-18
 
 ## Context
@@ -1355,5 +1353,3 @@ New readers prefer v2 and show legacy-only rows as unclassified/unknown. Older r
 
 Real PTY behavior and Bucky acceptance remain separate acceptance work. This decision does not authorize a recorder replacement, terminal-profile change, migration of World Seed artifacts, sidecar, or merge.
 ```
-
-No files were changed, no commands affecting shells or processes were run, and no PR or Git operations beyond read-only inspection were performed.
