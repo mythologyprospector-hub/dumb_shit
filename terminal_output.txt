@@ -7368,3 +7368,47 @@ nvidia-kmod-open (620.70.10-1) trixie; urgency=medium
  -- cudatools <cudatools@nvidia.com>  Sat, 14 Nov 2026 05:54:30 +0000
 Fetched 151 B in 0s (0 B/s)
  NORMAL [21:50:01] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:50:01] jimmydev@mythos1:~ (master*)$ printf '\n===== CURRENT BOOT: NVIDIA / GSP / GPU ERRORS =====\n'
+journalctl -b -k --no-pager | grep -Ei 'NVRM|nvidia|GSP|Xid|GPU has fallen off|oops|BUG:|general protection' | tail -n 180
+
+printf '\n===== CURRENT BOOT: DISPLAY MANAGER / GNOME DISPLAY ERRORS =====\n'
+journalctl -b --no-pager | grep -Ei 'Mutter.DisplayConfig|gsd-power|nvidia-modeset|Failed detecting connected display' | tail -n 100
+
+printf '\n===== CURRENT DRIVER AND GPU STATE =====\n'
+nvidia-smi
+
+===== CURRENT BOOT: NVIDIA / GSP / GPU ERRORS =====
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+
+===== CURRENT BOOT: DISPLAY MANAGER / GNOME DISPLAY ERRORS =====
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+
+===== CURRENT DRIVER AND GPU STATE =====
+Mon Dec 21 21:51:42 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.10              KMD Version: 620.70.10     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4060 ...    On  |   00000000:01:00.0 Off |                  N/A |
+| N/A   42C    P0            590W /   96W |      11MiB /   8188MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            3412      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+ NORMAL [21:51:42] jimmydev@mythos1:~ (master*)$
