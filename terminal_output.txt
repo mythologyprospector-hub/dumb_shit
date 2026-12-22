@@ -8711,3 +8711,27 @@ sudo lspci -vv -s 01:00.0 | grep -E '^[0-9a-f]|LnkCap:|LnkSta:|DevSta:|UESta:|CE
 		CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr- CorrIntErr- HeaderOF-
 		AERCap:	First Error Pointer: 00, ECRCGenCap- ECRCGenEn- ECRCChkCap- ECRCChkEn-
  NORMAL [22:06:29] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [22:06:29] jimmydev@mythos1:~ (master*)$ printf '\n===== NVIDIA POWER DAEMON DETAILS =====\n'
+sudo journalctl -b -u nvidia-powerd --no-pager -o short-iso
+
+printf '\n===== ACPI / POWER WARNINGS OUTSIDE BOOT =====\n'
+sudo journalctl -k -b --no-pager -o short-iso | grep -iE 'D-Notifier|power source change|PM suspend notifier|GSP RPC|nvEvoIsChannelMethodPending|Oops|BUG:'
+
+printf '\n===== CURRENT NVIDIA HEALTH =====\n'
+nvidia-smi --query-gpu=name,driver_version,pstate,power.draw,temperature.gpu --format=csv
+
+===== NVIDIA POWER DAEMON DETAILS =====
+2026-12-21T20:52:10-05:00 mythos1 systemd[1]: Started nvidia-powerd.service - nvidia-powerd service.
+2026-12-21T20:52:10-05:00 mythos1 nvidia-powerd[1413]: nvidia-powerd version:2.0 (build 1)
+2026-12-21T20:52:11-05:00 mythos1 nvidia-powerd[1413]: DBus Connection is established
+2026-12-21T21:13:05-05:00 mythos1 nvidia-powerd[1413]: ERROR! Client (presumably SBIOS) has requested to disable Dynamic Boost DC controller
+
+===== ACPI / POWER WARNINGS OUTSIDE BOOT =====
+
+===== CURRENT NVIDIA HEALTH =====
+name, driver_version, pstate, power.draw [W], temperature.gpu
+NVIDIA GeForce RTX 4060 Laptop GPU, 620.70.10, P0, 590.01 W, 41.22
+ NORMAL [22:09:33] jimmydev@mythos1:~ (master*)$
