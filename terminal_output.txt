@@ -7412,3 +7412,49 @@ Mon Dec 21 21:51:42 2026
 |    0   N/A  N/A            3412      G   /usr/lib/xorg/Xorg                        4MiB |
 +-----------------------------------------------------------------------------------------+
  NORMAL [21:51:42] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:51:42] jimmydev@mythos1:~ (master*)$ printf '\n===== CURRENT BOOT: NVIDIA / GSP / GPU ERRORS =====\n'
+sudo journalctl -b -k --no-pager | grep -Ei 'NVRM|nvidia|GSP|Xid|GPU has fallen off|oops|BUG:|general protection' | tail -n 180
+
+printf '\n===== CURRENT BOOT: DISPLAY / GNOME ERRORS =====\n'
+sudo journalctl -b --no-pager | grep -Ei 'Mutter.DisplayConfig|gsd-power|nvidia-modeset|Failed detecting connected display' | tail -n 100
+
+printf '\n===== CURRENT BOOT: KERNEL OOPS CHECK =====\n'
+sudo journalctl -b -k --no-pager | grep -Ei -A 12 -B 5 'BUG:|Oops:|general protection fault'
+
+===== CURRENT BOOT: NVIDIA / GSP / GPU ERRORS =====
+Dec 21 20:52:09 mythos1 kernel: r8169 0000:43:00.0 eth0: RTL8125B, 40:c2:ba:f9:76:6b, XID 641, IRQ 148
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input14
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input15
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input16
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input17
+Dec 21 20:52:10 mythos1 kernel: nvidia: loading out-of-tree module taints kernel.
+Dec 21 20:52:10 mythos1 kernel: nvidia: module verification failed: signature and/or required key missing - tainting kernel
+Dec 21 20:52:10 mythos1 kernel: nvidia-nvlink: Nvlink Core is being initialized, major device number 234
+Dec 21 20:52:10 mythos1 kernel: nvidia 0000:01:00.0: enabling device (0106 -> 0107)
+Dec 21 20:52:10 mythos1 kernel: nvidia 0000:01:00.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=none:owns=none
+Dec 21 20:52:11 mythos1 kernel: NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:51:09 EST 2026
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:50:59 EST 2026
+Dec 21 20:52:11 mythos1 kernel: [drm] [nvidia-drm] [GPU ID 0x00000100] Loading driver
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:11 mythos1 kernel: [drm] Initialized nvidia-drm 0.0.0 for 0000:01:00.0 on minor 1
+Dec 21 20:52:11 mythos1 kernel: nvidia 0000:01:00.0: [drm] Cannot find any crtc or sizes
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.704:133): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.704:135): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidiactl" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:138): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:140): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:141): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+
+===== CURRENT BOOT: DISPLAY / GNOME ERRORS =====
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:50:59 EST 2026
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:20 mythos1 /usr/libexec/gdm-wayland-session[2206]: dbus-daemon[2206]: [session uid=110 pid=2206 pidfd=5] Activating service name='org.gnome.ScreenSaver' requested by ':1.24' (uid=110 pid=2845 comm="/usr/libexec/gsd-power")
+
+===== CURRENT BOOT: KERNEL OOPS CHECK =====
+ NORMAL [21:53:07] ✗1 jimmydev@mythos1:~ (master*)$
