@@ -7320,3 +7320,51 @@ Description: Transitional dummy package
 ===== NVIDIA DKMS SOURCE =====
 /usr/src/nvidia-620.70.10/dkms.conf
  NORMAL [21:46:59] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:46:59] jimmydev@mythos1:~ (master*)$ printf '\n===== NVIDIA FIRMWARE =====\n'
+ls -lah /lib/firmware/nvidia/620.70.10/
+printf '\n===== GSP FIRMWARE PACKAGE OWNER =====\n'
+dpkg-query -S /lib/firmware/nvidia/620.70.10/gsp_ga10x.bin 2>&1
+printf '\n===== NVIDIA DRIVER CHANGELOG =====\n'
+apt changelog nvidia-driver 2>&1 | sed -n '1,100p'
+printf '\n===== NVIDIA OPEN KERNEL MODULE CHANGELOG =====\n'
+apt changelog nvidia-kernel-open-dkms 2>&1 | sed -n '1,100p'
+
+===== NVIDIA FIRMWARE =====
+total 99M
+drwxr-xr-x  2 root root 4.0K Dec  9 10:45 .
+drwxr-xr-x 33 root root 4.0K Dec  9 10:45 ..
+-rw-r--r--  1 root root  18M Nov 13 18:30 gsp_ga10x.bin
+-rw-r--r--  1 root root  16M Nov 13 18:30 gsp_tu10x.bin
+-rw-r--r--  1 root root  54M Nov 13 18:25 ucodes_ga10x.bin
+-rw-r--r--  1 root root  12M Nov 13 18:25 ucodes_tu10x.bin
+
+===== GSP FIRMWARE PACKAGE OWNER =====
+firmware-nvidia-gsp: /lib/firmware/nvidia/620.70.10/gsp_ga10x.bin
+
+===== NVIDIA DRIVER CHANGELOG =====
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Get:1 store: nvidia-graphics-drivers 620.70.10-1 Changelog
+nvidia-graphics-drivers (620.70.10-1) trixie; urgency=medium
+
+  * Build for 620.70.10.
+
+ -- cudatools <cudatools@nvidia.com>  Sat, 14 Nov 2026 05:54:06 +0000
+Fetched 158 B in 0s (0 B/s)
+
+===== NVIDIA OPEN KERNEL MODULE CHANGELOG =====
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Get:1 store: nvidia-kmod-open 620.70.10-1 Changelog
+nvidia-kmod-open (620.70.10-1) trixie; urgency=medium
+
+  * Build for 620.70.10.
+
+ -- cudatools <cudatools@nvidia.com>  Sat, 14 Nov 2026 05:54:30 +0000
+Fetched 151 B in 0s (0 B/s)
+ NORMAL [21:50:01] jimmydev@mythos1:~ (master*)$
