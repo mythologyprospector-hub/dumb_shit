@@ -8267,3 +8267,191 @@ nvidia              18145280  50 nvidia_uvm,nvidia_modeset
 nvidia_wmi_ec_backlight    12288  0
 i915                 4386816  23
  NORMAL [22:01:14] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [22:01:14] jimmydev@mythos1:~ (master*)$ printf '\n===== CURRENT XORG NVIDIA INITIALIZATION =====\n'
+sed -n '350,425p' ~/.local/share/xorg/Xorg.0.log
+
+printf '\n===== CURRENT XORG NVIDIA WARNINGS / ERRORS =====\n'
+grep -niE 'NVIDIA.*(error|warning|failed)|(^| )(\(EE\)|\(WW\))' \
+    ~/.local/share/xorg/Xorg.0.log | tail -n 80
+
+printf '\n===== PREVIOUS XORG NVIDIA WARNINGS / ERRORS =====\n'
+grep -niE 'NVIDIA.*(error|warning|failed)|(^| )(\(EE\)|\(WW\))' \
+    ~/.local/share/xorg/Xorg.0.log.old | tail -n 80
+
+===== CURRENT XORG NVIDIA INITIALIZATION =====
+[    31.441] (II) modeset(0): Output eDP-1 using initial mode 1920x1200 +0+0
+[    31.441] (==) modeset(0): Using gamma correction (1.0, 1.0, 1.0)
+[    31.441] (==) modeset(0): DPI set to (96, 96)
+[    31.441] (II) Loading sub module "fb"
+[    31.441] (II) LoadModule: "fb"
+[    31.441] (II) Module "fb" already built-in
+[    31.441] (==) NVIDIA(G0): Depth 24, (==) framebuffer bpp 32
+[    31.441] (==) NVIDIA(G0): RGB weight 888
+[    31.441] (==) NVIDIA(G0): Default visual is TrueColor
+[    31.441] (==) NVIDIA(G0): Using gamma correction (1.0, 1.0, 1.0)
+[    31.442] (**) NVIDIA(G0): Enabling 2D acceleration
+[    31.442] (II) Loading sub module "glxserver_nvidia"
+[    31.442] (II) LoadModule: "glxserver_nvidia"
+[    31.442] (II) Loading /usr/lib/xorg/modules/extensions/libglxserver_nvidia.so
+[    31.458] (II) Module glxserver_nvidia: vendor="NVIDIA Corporation"
+[    31.458] 	compiled for 1.16.99.901, module version = 1.0.0
+[    31.459] 	Module class: X.Org Server Extension
+[    31.459] (II) NVIDIA GLX Module  620.70.10  Sat Nov 14 01:00:11 UTC 2026
+[    31.459] (II) NVIDIA: The X server supports PRIME Render Offload.
+[    31.465] (--) NVIDIA(0): Valid display device(s) on GPU-0 at PCI:1:0:0
+[    31.465] (--) NVIDIA(0):     DFP-0
+[    31.465] (--) NVIDIA(0):     DFP-1
+[    31.465] (--) NVIDIA(0):     DFP-2
+[    31.465] (--) NVIDIA(0):     DFP-3
+[    31.465] (--) NVIDIA(0):     DFP-4
+[    31.465] (--) NVIDIA(0):     DFP-5
+[    31.477] (II) NVIDIA(G0): NVIDIA GPU NVIDIA GeForce RTX 4060 Laptop GPU (AD107-B) at
+[    31.477] (II) NVIDIA(G0):     PCI:1:0:0 (GPU-0)
+[    31.477] (--) NVIDIA(G0): Memory: 8384512 kBytes
+[    31.477] (--) NVIDIA(G0): VideoBIOS: 95.07.4d.00.02
+[    31.477] (II) NVIDIA(G0): Detected PCI Express Link width: 8X
+[    31.477] (--) NVIDIA(GPU-0): DFP-0: disconnected
+[    31.477] (--) NVIDIA(GPU-0): DFP-0: Internal DisplayPort
+[    31.477] (--) NVIDIA(GPU-0): DFP-0: 2670.0 MHz maximum pixel clock
+[    31.477] (--) NVIDIA(GPU-0): 
+[    31.478] (--) NVIDIA(GPU-0): DFP-1: disconnected
+[    31.478] (--) NVIDIA(GPU-0): DFP-1: Internal TMDS
+[    31.478] (--) NVIDIA(GPU-0): DFP-1: 165.0 MHz maximum pixel clock
+[    31.478] (--) NVIDIA(GPU-0): 
+[    31.478] (--) NVIDIA(GPU-0): DFP-2: disconnected
+[    31.478] (--) NVIDIA(GPU-0): DFP-2: Internal DisplayPort
+[    31.478] (--) NVIDIA(GPU-0): DFP-2: 2670.0 MHz maximum pixel clock
+[    31.478] (--) NVIDIA(GPU-0): 
+[    31.479] (--) NVIDIA(GPU-0): DFP-3: disconnected
+[    31.479] (--) NVIDIA(GPU-0): DFP-3: Internal TMDS
+[    31.479] (--) NVIDIA(GPU-0): DFP-3: 165.0 MHz maximum pixel clock
+[    31.479] (--) NVIDIA(GPU-0): 
+[    31.479] (--) NVIDIA(GPU-0): DFP-4: disconnected
+[    31.479] (--) NVIDIA(GPU-0): DFP-4: Internal TMDS
+[    31.479] (--) NVIDIA(GPU-0): DFP-4: 165.0 MHz maximum pixel clock
+[    31.479] (--) NVIDIA(GPU-0): 
+[    31.479] (--) NVIDIA(GPU-0): DFP-5: disconnected
+[    31.479] (--) NVIDIA(GPU-0): DFP-5: Internal DisplayPort
+[    31.479] (--) NVIDIA(GPU-0): DFP-5: 2670.0 MHz maximum pixel clock
+[    31.479] (--) NVIDIA(GPU-0): 
+[    31.486] (II) NVIDIA(G0): Validated MetaModes:
+[    31.486] (II) NVIDIA(G0):     "NULL"
+[    31.486] (II) NVIDIA(G0): Virtual screen size determined to be 640 x 480
+[    31.486] (WW) NVIDIA(G0): Unable to get display device for DPI computation.
+[    31.486] (==) NVIDIA(G0): DPI set to (75, 75); computed from built-in default
+[    31.486] (II) UnloadModule: "nouveau"
+[    31.486] (II) Unloading nouveau
+[    31.486] (II) UnloadModule: "fbdev"
+[    31.486] (II) Unloading fbdev
+[    31.486] (II) UnloadSubModule: "fbdevhw"
+[    31.486] (II) Unloading fbdevhw
+[    31.486] (II) UnloadModule: "vesa"
+[    31.486] (II) Unloading vesa
+[    31.512] (==) modeset(0): Backing store enabled
+[    31.512] (==) modeset(0): Silken mouse enabled
+[    31.538] (II) modeset(0): Initializing kms color map for depth 24, 8 bpc.
+[    31.538] (==) modeset(0): DPMS enabled
+[    31.538] (II) modeset(0): [DRI2] Setup complete
+[    31.538] (II) modeset(0): [DRI2]   DRI driver: iris
+[    31.538] (II) modeset(0): [DRI2]   VDPAU driver: va_gl
+[    31.538] (WW) NVIDIA: Failed to bind sideband socket to
+
+===== CURRENT XORG NVIDIA WARNINGS / ERRORS =====
+13:	(WW) warning, (EE) error, (NI) not implemented, (??) unknown.
+28:[    30.848] (WW) The directory "/usr/share/fonts/X11/cyrillic" does not exist.
+84:[    31.374] (WW) Warning, couldn't open module nv
+85:[    31.374] (EE) Failed to load module "nv" (module does not exist, 0)
+130:[    31.377] (WW) Falling back to old probe method for fbdev
+147:[    31.382] (WW) VGA arbiter: cannot open kernel arbiter, no multi-card support
+408:[    31.486] (WW) NVIDIA(G0): Unable to get display device for DPI computation.
+425:[    31.538] (WW) NVIDIA: Failed to bind sideband socket to
+426:[    31.538] (WW) NVIDIA:     '/var/run/nvidia-xdriver-4f7fc30e' Permission denied
+429:[    31.575] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+597:[    31.727] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+610:[    31.732] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+
+===== PREVIOUS XORG NVIDIA WARNINGS / ERRORS =====
+18422:[104228.733] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+18437:[104228.742] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+18567:[107902.800] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+18582:[107902.805] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+18748:[113896.776] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+18763:[113896.783] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+18893:[114229.913] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+18908:[114229.918] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19038:[115086.128] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19053:[115086.137] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19183:[115116.955] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19198:[115116.963] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19328:[116570.728] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19343:[116570.734] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19473:[116602.657] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19488:[116602.662] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19618:[117491.321] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19633:[117491.329] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19763:[119829.377] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19778:[119829.380] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+19908:[120222.058] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+19923:[120222.061] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20053:[120253.986] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20068:[120253.990] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20198:[120284.805] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20213:[120284.809] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20343:[120371.937] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20358:[120371.940] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20488:[120852.611] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20503:[120852.617] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20633:[121157.716] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20648:[121157.723] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20778:[121343.213] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20793:[121343.221] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+20923:[122919.515] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+20938:[122919.523] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21068:[123227.564] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21083:[123227.575] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21213:[124867.786] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21228:[124867.793] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21358:[128926.009] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21373:[128926.015] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21503:[128957.709] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21518:[128957.712] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21591:[130584.955] (EE) modeset(0): Failed to set CTM property: -13
+21592:[130584.955] (EE) modeset(0): failed to set mode: No such file or directory
+21650:[130593.015] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21665:[130593.018] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21795:[131247.727] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21810:[131247.730] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+21940:[131331.733] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+21955:[131331.736] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22085:[131406.100] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22100:[131406.105] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22230:[131437.634] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22245:[131437.642] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22375:[131467.584] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22390:[131467.592] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22520:[131559.367] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22535:[131559.373] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22701:[136271.338] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22716:[136271.344] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22846:[136502.453] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+22861:[136502.460] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+22991:[137361.196] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23006:[137361.207] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23136:[150636.110] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23151:[150636.121] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23281:[152916.831] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23296:[152916.838] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23426:[153804.548] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23441:[153804.556] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23571:[155164.192] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23586:[155164.201] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23716:[157947.878] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23731:[157947.881] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+23861:[158136.100] (II) NVIDIA(G0): ACPI: failed to connect to the ACPI event daemon; the daemon
+23876:[158136.105] (EE) event4  - PIXA3807:01 093A:3807 Touchpad: kernel bug: clickpad advertising right button. See https://wayland.freedesktop.org/libinput/doc/1.28.1/clickpad-with-right-button.html for details
+26376:[249625.336] (EE) event2  - Power Button: client bug: event processing lagging behind by 954ms, your system is too slow
+26593:[277939.287] (EE) event2  - Power Button: client bug: event processing lagging behind by 956ms, your system is too slow
+ NORMAL [22:02:25] jimmydev@mythos1:~ (master*)$
