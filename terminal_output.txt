@@ -7795,3 +7795,244 @@ Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
 /usr/share/X11/xorg.conf.d/10-amdgpu.conf:1:Section "OutputClass"
 /usr/share/X11/xorg.conf.d/10-radeon.conf:1:Section "OutputClass"
  NORMAL [21:57:59] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:57:59] jimmydev@mythos1:~ (master*)$ printf '\n===== NVIDIA XORG OUTPUTCLASS RULE =====\n'
+cat /usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf
+
+printf '\n===== CURRENT XORG NVIDIA / PRIME INITIALIZATION =====\n'
+grep -niE 'NVIDIA|PRIME|GPU screen|provider|modeset|OutputClass|AllowNVIDIA' \
+    ~/.local/share/xorg/Xorg.0.log | head -n 100
+
+printf '\n===== PREVIOUS XORG NVIDIA / PRIME INITIALIZATION =====\n'
+grep -niE 'NVIDIA|PRIME|GPU screen|provider|modeset|OutputClass|AllowNVIDIA' \
+    ~/.local/share/xorg/Xorg.0.log.old | head -n 100
+
+printf '\n===== NVIDIA DRM MODULE PARAMETERS =====\n'
+for f in /sys/module/nvidia_drm/parameters/*; do
+    [ -r "$f" ] && printf '%s = %s\n' "$(basename "$f")" "$(cat "$f")"
+done
+
+===== NVIDIA XORG OUTPUTCLASS RULE =====
+# This xorg.conf.d configuration snippet configures the X server to
+# automatically load the nvidia X driver when it detects a device driven by the
+# nvidia-drm.ko kernel module.  Please note that this only works on Linux kernels
+# version 3.9 or higher with CONFIG_DRM enabled, and only if the nvidia-drm.ko
+# kernel module is loaded before the X server is started.
+
+Section "OutputClass"
+    Identifier     "nvidia"
+    MatchDriver    "nvidia-drm"
+    Driver         "nvidia"
+EndSection
+
+===== CURRENT XORG NVIDIA / PRIME INITIALIZATION =====
+63:[    30.865] (II) Applying OutputClass "nvidia" to /dev/dri/card1
+64:[    30.865] 	loading driver: nvidia
+65:[    31.356] (==) Matched nvidia as autoconfigured driver 0
+68:[    31.356] (==) Matched modesetting as autoconfigured driver 3
+72:[    31.356] (II) LoadModule: "nvidia"
+73:[    31.356] (II) Loading /usr/lib/xorg/modules/drivers/nvidia_drv.so
+74:[    31.371] (II) Module nvidia: vendor="NVIDIA Corporation"
+86:[    31.374] (II) LoadModule: "modesetting"
+87:[    31.374] (II) Loading /usr/lib/xorg/modules/drivers/modesetting_drv.so
+88:[    31.375] (II) Module modesetting: vendor="X.Org Foundation"
+104:[    31.376] (II) NVIDIA dlloader X Driver  620.70.10  Sat Nov 14 01:00:11 UTC 2026
+105:[    31.376] (II) NVIDIA Unified Driver for all Supported NVIDIA GPUs
+107:[    31.376] (II) NOUVEAU driver for NVIDIA chipset families :
+125:[    31.377] (II) modesetting: Driver for Modesetting Kernel Drivers: kms
+129:[    31.377] (II) modeset(0): using drv /dev/dri/card0
+148:[    31.382] (II) modeset(0): Creating default Display subsection in Screen section
+150:[    31.382] (==) modeset(0): Depth 24, (==) framebuffer bpp 32
+151:[    31.382] (==) modeset(0): RGB weight 888
+152:[    31.382] (==) modeset(0): Default visual is TrueColor
+159:[    31.435] (II) modeset(0): glamor X acceleration enabled on Mesa Intel(R) Graphics (RPL-S)
+160:[    31.435] (II) modeset(0): glamor initialized
+161:[    31.435] (==) modeset(0): VariableRefresh: disabled
+162:[    31.435] (==) modeset(0): AsyncFlipSecondaries: disabled
+163:[    31.437] (II) modeset(0): Output eDP-1 has no monitor section
+164:[    31.440] (II) modeset(0): EDID for output eDP-1
+165:[    31.440] (II) modeset(0): Manufacturer: CMN  Model: 1616  Serial#: 0
+166:[    31.440] (II) modeset(0): Year: 2022  Week: 34
+167:[    31.440] (II) modeset(0): EDID Version: 1.4
+168:[    31.440] (II) modeset(0): Digital Display Input
+169:[    31.440] (II) modeset(0): 8 bits per channel
+170:[    31.440] (II) modeset(0): Digital interface is DisplayPort
+171:[    31.440] (II) modeset(0): Max Image Size [cm]: horiz.: 34  vert.: 22
+172:[    31.440] (II) modeset(0): Gamma: 2.20
+173:[    31.440] (II) modeset(0): No DPMS capabilities specified
+174:[    31.440] (II) modeset(0): Supported color encodings: RGB 4:4:4 
+175:[    31.440] (II) modeset(0): First detailed timing is preferred mode
+176:[    31.440] (II) modeset(0): Preferred mode is native pixel format and refresh rate
+177:[    31.440] (II) modeset(0): Display is continuous-frequency
+178:[    31.440] (II) modeset(0): redX: 0.640 redY: 0.330   greenX: 0.300 greenY: 0.600
+179:[    31.440] (II) modeset(0): blueX: 0.150 blueY: 0.060   whiteX: 0.313 whiteY: 0.329
+180:[    31.440] (II) modeset(0): Manufacturer's mask: 0
+181:[    31.440] (II) modeset(0): Supported detailed timing:
+182:[    31.440] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+183:[    31.440] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+184:[    31.440] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 1299 v_border: 0
+185:[    31.440] (II) modeset(0): Supported detailed timing:
+186:[    31.440] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+187:[    31.440] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+188:[    31.440] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 3572 v_border: 0
+189:[    31.440] (II) modeset(0): Ranges: V min: 60 V max: 165 Hz, H min: 215 H max: 215 kHz, PixClock max 455 MHz
+190:[    31.440] (II) modeset(0):  N160JME-GT1
+191:[    31.440] (II) modeset(0): Number of EDID sections to follow: 1
+192:[    31.440] (II) modeset(0): EDID (in hex):
+193:[    31.440] (II) modeset(0): 	00ffffffffffff000dae161600000000
+194:[    31.440] (II) modeset(0): 	22200104a522167803ee95a3544c9926
+195:[    31.440] (II) modeset(0): 	0f505400000001010101010101010101
+196:[    31.440] (II) modeset(0): 	01010101010126ae80a070b063403020
+197:[    31.440] (II) modeset(0): 	a60058d71000001826ae80a070b04449
+198:[    31.440] (II) modeset(0): 	3020a60058d710000018000000fd003c
+199:[    31.440] (II) modeset(0): 	a5d7d72d010a202020202020000000fe
+200:[    31.440] (II) modeset(0): 	004e3136304a4d452d4754310a2001df
+201:[    31.440] (II) modeset(0): 	70207902002b000627003ca400008100
+202:[    31.440] (II) modeset(0): 	13721a000003013ca5000000000000a5
+203:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+204:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+205:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+206:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+207:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+208:[    31.440] (II) modeset(0): 	00000000000000000000000000008390
+209:[    31.440] (II) modeset(0): Printing probed modes for output eDP-1
+210:[    31.440] (II) modeset(0): Modeline "1920x1200"x165.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+211:[    31.440] (II) modeset(0): Modeline "1920x1200"x60.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+212:[    31.440] (II) modeset(0): Modeline "1920x1200"x59.9  193.25  1920 2056 2256 2592  1200 1203 1209 1245 -hsync +vsync (74.6 kHz d)
+213:[    31.440] (II) modeset(0): Modeline "1920x1200"x60.0  154.00  1920 1968 2000 2080  1200 1203 1209 1235 +hsync -vsync (74.0 kHz d)
+214:[    31.440] (II) modeset(0): Modeline "1920x1080"x60.0  356.38  1920 2080 2288 2656  1080 1081 1084 1118 doublescan -hsync +vsync (134.2 kHz d)
+215:[    31.440] (II) modeset(0): Modeline "1920x1080"x60.0  266.50  1920 1944 1960 2000  1080 1081 1084 1111 doublescan +hsync -vsync (133.2 kHz d)
+216:[    31.440] (II) modeset(0): Modeline "1920x1080"x60.0  173.00  1920 2048 2248 2576  1080 1083 1088 1120 -hsync +vsync (67.2 kHz d)
+217:[    31.440] (II) modeset(0): Modeline "1920x1080"x59.9  138.50  1920 1968 2000 2080  1080 1083 1088 1111 +hsync -vsync (66.6 kHz d)
+218:[    31.440] (II) modeset(0): Modeline "1600x1200"x85.0  229.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (106.2 kHz d)
+219:[    31.440] (II) modeset(0): Modeline "1600x1200"x75.0  202.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (93.8 kHz d)
+220:[    31.440] (II) modeset(0): Modeline "1600x1200"x70.0  189.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (87.5 kHz d)
+221:[    31.440] (II) modeset(0): Modeline "1600x1200"x65.0  175.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (81.2 kHz d)
+222:[    31.440] (II) modeset(0): Modeline "1600x1200"x60.0  162.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (75.0 kHz d)
+223:[    31.440] (II) modeset(0): Modeline "1680x1050"x60.0  146.25  1680 1784 1960 2240  1050 1053 1059 1089 -hsync +vsync (65.3 kHz d)
+224:[    31.440] (II) modeset(0): Modeline "1680x1050"x59.9  119.00  1680 1728 1760 1840  1050 1053 1059 1080 +hsync -vsync (64.7 kHz d)
+225:[    31.440] (II) modeset(0): Modeline "1400x1050"x74.8  155.80  1400 1464 1784 1912  1050 1052 1064 1090 +hsync +vsync (81.5 kHz d)
+226:[    31.440] (II) modeset(0): Modeline "1400x1050"x60.0  122.00  1400 1488 1640 1880  1050 1052 1064 1082 +hsync +vsync (64.9 kHz d)
+227:[    31.441] (II) modeset(0): Modeline "1600x900"x60.0  246.00  1600 1728 1900 2200  900 901 904 932 doublescan -hsync +vsync (111.8 kHz d)
+228:[    31.441] (II) modeset(0): Modeline "1600x900"x59.9  186.50  1600 1624 1640 1680  900 901 904 926 doublescan +hsync -vsync (111.0 kHz d)
+229:[    31.441] (II) modeset(0): Modeline "1600x900"x59.9  118.25  1600 1696 1856 2112  900 903 908 934 -hsync +vsync (56.0 kHz d)
+230:[    31.441] (II) modeset(0): Modeline "1600x900"x59.8   97.50  1600 1648 1680 1760  900 903 908 926 +hsync -vsync (55.4 kHz d)
+231:[    31.441] (II) modeset(0): Modeline "1280x1024"x85.0  157.50  1280 1344 1504 1728  1024 1025 1028 1072 +hsync +vsync (91.1 kHz d)
+232:[    31.441] (II) modeset(0): Modeline "1280x1024"x75.0  135.00  1280 1296 1440 1688  1024 1025 1028 1066 +hsync +vsync (80.0 kHz d)
+233:[    31.441] (II) modeset(0): Modeline "1280x1024"x60.0  108.00  1280 1328 1440 1688  1024 1025 1028 1066 +hsync +vsync (64.0 kHz d)
+234:[    31.441] (II) modeset(0): Modeline "1400x900"x60.0  103.50  1400 1480 1624 1848  900 903 913 934 -hsync +vsync (56.0 kHz d)
+235:[    31.441] (II) modeset(0): Modeline "1400x900"x59.9   86.50  1400 1448 1480 1560  900 903 913 926 +hsync -vsync (55.4 kHz d)
+236:[    31.441] (II) modeset(0): Modeline "1280x960"x85.0  148.50  1280 1344 1504 1728  960 961 964 1011 +hsync +vsync (85.9 kHz d)
+237:[    31.441] (II) modeset(0): Modeline "1280x960"x60.0  108.00  1280 1376 1488 1800  960 961 964 1000 +hsync +vsync (60.0 kHz d)
+238:[    31.441] (II) modeset(0): Modeline "1440x810"x60.0  198.12  1440 1548 1704 1968  810 811 814 839 doublescan -hsync +vsync (100.7 kHz d)
+239:[    31.441] (II) modeset(0): Modeline "1440x810"x60.0  151.88  1440 1464 1480 1520  810 811 814 833 doublescan +hsync -vsync (99.9 kHz d)
+
+===== PREVIOUS XORG NVIDIA / PRIME INITIALIZATION =====
+63:[    61.511] (II) Applying OutputClass "nvidia" to /dev/dri/card1
+64:[    61.511] 	loading driver: nvidia
+65:[    61.992] (==) Matched nvidia as autoconfigured driver 0
+68:[    61.992] (==) Matched modesetting as autoconfigured driver 3
+72:[    61.992] (II) LoadModule: "nvidia"
+73:[    61.993] (II) Loading /usr/lib/xorg/modules/drivers/nvidia_drv.so
+74:[    61.998] (II) Module nvidia: vendor="NVIDIA Corporation"
+86:[    62.000] (II) LoadModule: "modesetting"
+87:[    62.000] (II) Loading /usr/lib/xorg/modules/drivers/modesetting_drv.so
+88:[    62.001] (II) Module modesetting: vendor="X.Org Foundation"
+104:[    62.002] (II) NVIDIA dlloader X Driver  620.70.10  Sat Nov 14 01:00:11 UTC 2026
+105:[    62.002] (II) NVIDIA Unified Driver for all Supported NVIDIA GPUs
+107:[    62.002] (II) NOUVEAU driver for NVIDIA chipset families :
+125:[    62.003] (II) modesetting: Driver for Modesetting Kernel Drivers: kms
+129:[    62.003] (II) modeset(0): using drv /dev/dri/card0
+148:[    62.008] (II) modeset(0): Creating default Display subsection in Screen section
+150:[    62.008] (==) modeset(0): Depth 24, (==) framebuffer bpp 32
+151:[    62.008] (==) modeset(0): RGB weight 888
+152:[    62.008] (==) modeset(0): Default visual is TrueColor
+159:[    62.060] (II) modeset(0): glamor X acceleration enabled on Mesa Intel(R) Graphics (RPL-S)
+160:[    62.060] (II) modeset(0): glamor initialized
+161:[    62.060] (==) modeset(0): VariableRefresh: disabled
+162:[    62.060] (==) modeset(0): AsyncFlipSecondaries: disabled
+163:[    62.062] (II) modeset(0): Output eDP-1 has no monitor section
+164:[    62.065] (II) modeset(0): EDID for output eDP-1
+165:[    62.065] (II) modeset(0): Manufacturer: CMN  Model: 1616  Serial#: 0
+166:[    62.065] (II) modeset(0): Year: 2022  Week: 34
+167:[    62.065] (II) modeset(0): EDID Version: 1.4
+168:[    62.065] (II) modeset(0): Digital Display Input
+169:[    62.065] (II) modeset(0): 8 bits per channel
+170:[    62.065] (II) modeset(0): Digital interface is DisplayPort
+171:[    62.065] (II) modeset(0): Max Image Size [cm]: horiz.: 34  vert.: 22
+172:[    62.065] (II) modeset(0): Gamma: 2.20
+173:[    62.065] (II) modeset(0): No DPMS capabilities specified
+174:[    62.065] (II) modeset(0): Supported color encodings: RGB 4:4:4 
+175:[    62.065] (II) modeset(0): First detailed timing is preferred mode
+176:[    62.065] (II) modeset(0): Preferred mode is native pixel format and refresh rate
+177:[    62.065] (II) modeset(0): Display is continuous-frequency
+178:[    62.065] (II) modeset(0): redX: 0.640 redY: 0.330   greenX: 0.300 greenY: 0.600
+179:[    62.065] (II) modeset(0): blueX: 0.150 blueY: 0.060   whiteX: 0.313 whiteY: 0.329
+180:[    62.065] (II) modeset(0): Manufacturer's mask: 0
+181:[    62.065] (II) modeset(0): Supported detailed timing:
+182:[    62.065] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+183:[    62.065] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+184:[    62.065] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 1299 v_border: 0
+185:[    62.065] (II) modeset(0): Supported detailed timing:
+186:[    62.065] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+187:[    62.065] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+188:[    62.065] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 3572 v_border: 0
+189:[    62.065] (II) modeset(0): Ranges: V min: 60 V max: 165 Hz, H min: 215 H max: 215 kHz, PixClock max 455 MHz
+190:[    62.065] (II) modeset(0):  N160JME-GT1
+191:[    62.065] (II) modeset(0): Number of EDID sections to follow: 1
+192:[    62.065] (II) modeset(0): EDID (in hex):
+193:[    62.065] (II) modeset(0): 	00ffffffffffff000dae161600000000
+194:[    62.065] (II) modeset(0): 	22200104a522167803ee95a3544c9926
+195:[    62.065] (II) modeset(0): 	0f505400000001010101010101010101
+196:[    62.065] (II) modeset(0): 	01010101010126ae80a070b063403020
+197:[    62.065] (II) modeset(0): 	a60058d71000001826ae80a070b04449
+198:[    62.065] (II) modeset(0): 	3020a60058d710000018000000fd003c
+199:[    62.065] (II) modeset(0): 	a5d7d72d010a202020202020000000fe
+200:[    62.065] (II) modeset(0): 	004e3136304a4d452d4754310a2001df
+201:[    62.065] (II) modeset(0): 	70207902002b000627003ca400008100
+202:[    62.065] (II) modeset(0): 	13721a000003013ca5000000000000a5
+203:[    62.065] (II) modeset(0): 	00000000000000000000000000000000
+204:[    62.065] (II) modeset(0): 	00000000000000000000000000000000
+205:[    62.065] (II) modeset(0): 	00000000000000000000000000000000
+206:[    62.065] (II) modeset(0): 	00000000000000000000000000000000
+207:[    62.065] (II) modeset(0): 	00000000000000000000000000000000
+208:[    62.065] (II) modeset(0): 	00000000000000000000000000008390
+209:[    62.065] (II) modeset(0): Printing probed modes for output eDP-1
+210:[    62.065] (II) modeset(0): Modeline "1920x1200"x165.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+211:[    62.065] (II) modeset(0): Modeline "1920x1200"x60.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+212:[    62.065] (II) modeset(0): Modeline "1920x1200"x59.9  193.25  1920 2056 2256 2592  1200 1203 1209 1245 -hsync +vsync (74.6 kHz d)
+213:[    62.065] (II) modeset(0): Modeline "1920x1200"x60.0  154.00  1920 1968 2000 2080  1200 1203 1209 1235 +hsync -vsync (74.0 kHz d)
+214:[    62.065] (II) modeset(0): Modeline "1920x1080"x60.0  356.38  1920 2080 2288 2656  1080 1081 1084 1118 doublescan -hsync +vsync (134.2 kHz d)
+215:[    62.065] (II) modeset(0): Modeline "1920x1080"x60.0  266.50  1920 1944 1960 2000  1080 1081 1084 1111 doublescan +hsync -vsync (133.2 kHz d)
+216:[    62.065] (II) modeset(0): Modeline "1920x1080"x60.0  173.00  1920 2048 2248 2576  1080 1083 1088 1120 -hsync +vsync (67.2 kHz d)
+217:[    62.065] (II) modeset(0): Modeline "1920x1080"x59.9  138.50  1920 1968 2000 2080  1080 1083 1088 1111 +hsync -vsync (66.6 kHz d)
+218:[    62.065] (II) modeset(0): Modeline "1600x1200"x85.0  229.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (106.2 kHz d)
+219:[    62.065] (II) modeset(0): Modeline "1600x1200"x75.0  202.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (93.8 kHz d)
+220:[    62.065] (II) modeset(0): Modeline "1600x1200"x70.0  189.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (87.5 kHz d)
+221:[    62.065] (II) modeset(0): Modeline "1600x1200"x65.0  175.50  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (81.2 kHz d)
+222:[    62.065] (II) modeset(0): Modeline "1600x1200"x60.0  162.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (75.0 kHz d)
+223:[    62.065] (II) modeset(0): Modeline "1680x1050"x60.0  146.25  1680 1784 1960 2240  1050 1053 1059 1089 -hsync +vsync (65.3 kHz d)
+224:[    62.065] (II) modeset(0): Modeline "1680x1050"x59.9  119.00  1680 1728 1760 1840  1050 1053 1059 1080 +hsync -vsync (64.7 kHz d)
+225:[    62.065] (II) modeset(0): Modeline "1400x1050"x74.8  155.80  1400 1464 1784 1912  1050 1052 1064 1090 +hsync +vsync (81.5 kHz d)
+226:[    62.065] (II) modeset(0): Modeline "1400x1050"x60.0  122.00  1400 1488 1640 1880  1050 1052 1064 1082 +hsync +vsync (64.9 kHz d)
+227:[    62.065] (II) modeset(0): Modeline "1600x900"x60.0  246.00  1600 1728 1900 2200  900 901 904 932 doublescan -hsync +vsync (111.8 kHz d)
+228:[    62.065] (II) modeset(0): Modeline "1600x900"x59.9  186.50  1600 1624 1640 1680  900 901 904 926 doublescan +hsync -vsync (111.0 kHz d)
+229:[    62.065] (II) modeset(0): Modeline "1600x900"x59.9  118.25  1600 1696 1856 2112  900 903 908 934 -hsync +vsync (56.0 kHz d)
+230:[    62.065] (II) modeset(0): Modeline "1600x900"x59.8   97.50  1600 1648 1680 1760  900 903 908 926 +hsync -vsync (55.4 kHz d)
+231:[    62.065] (II) modeset(0): Modeline "1280x1024"x85.0  157.50  1280 1344 1504 1728  1024 1025 1028 1072 +hsync +vsync (91.1 kHz d)
+232:[    62.065] (II) modeset(0): Modeline "1280x1024"x75.0  135.00  1280 1296 1440 1688  1024 1025 1028 1066 +hsync +vsync (80.0 kHz d)
+233:[    62.065] (II) modeset(0): Modeline "1280x1024"x60.0  108.00  1280 1328 1440 1688  1024 1025 1028 1066 +hsync +vsync (64.0 kHz d)
+234:[    62.065] (II) modeset(0): Modeline "1400x900"x60.0  103.50  1400 1480 1624 1848  900 903 913 934 -hsync +vsync (56.0 kHz d)
+235:[    62.065] (II) modeset(0): Modeline "1400x900"x59.9   86.50  1400 1448 1480 1560  900 903 913 926 +hsync -vsync (55.4 kHz d)
+236:[    62.065] (II) modeset(0): Modeline "1280x960"x85.0  148.50  1280 1344 1504 1728  960 961 964 1011 +hsync +vsync (85.9 kHz d)
+237:[    62.065] (II) modeset(0): Modeline "1280x960"x60.0  108.00  1280 1376 1488 1800  960 961 964 1000 +hsync +vsync (60.0 kHz d)
+238:[    62.065] (II) modeset(0): Modeline "1440x810"x60.0  198.12  1440 1548 1704 1968  810 811 814 839 doublescan -hsync +vsync (100.7 kHz d)
+239:[    62.065] (II) modeset(0): Modeline "1440x810"x60.0  151.88  1440 1464 1480 1520  810 811 814 833 doublescan +hsync -vsync (99.9 kHz d)
+
+===== NVIDIA DRM MODULE PARAMETERS =====
+fbdev = Y
+modeset = Y
+vblank = N
+ NORMAL [21:59:02] jimmydev@mythos1:~ (master*)$
