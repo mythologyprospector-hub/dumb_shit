@@ -8036,3 +8036,234 @@ fbdev = Y
 modeset = Y
 vblank = N
  NORMAL [21:59:02] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:59:02] jimmydev@mythos1:~ (master*)$ printf '\n===== CURRENT XORG NVIDIA DEVICE / PROVIDER SETUP =====\n'
+grep -niE 'NVIDIA\([0-9]+\)|NVIDIA\(GPU|PRIME|provider|GPU screen|GPU-0|NVIDIA-G0|AllowNVIDIA|PrimaryGPU|modeset' \
+    ~/.local/share/xorg/Xorg.0.log | grep -vE 'Modeline|DFP-' | tail -n 100
+
+printf '\n===== PREVIOUS XORG NVIDIA DEVICE / PROVIDER SETUP =====\n'
+grep -niE 'NVIDIA\([0-9]+\)|NVIDIA\(GPU|PRIME|provider|GPU screen|GPU-0|NVIDIA-G0|AllowNVIDIA|PrimaryGPU|modeset' \
+    ~/.local/share/xorg/Xorg.0.log.old | grep -vE 'Modeline|DFP-' | tail -n 100
+
+printf '\n===== NVIDIA DRM MODULE LOAD DETAILS =====\n'
+cat /proc/driver/nvidia/version
+printf '\n'
+lsmod | grep -E '^(nvidia|i915)'
+
+===== CURRENT XORG NVIDIA DEVICE / PROVIDER SETUP =====
+173:[    31.440] (II) modeset(0): No DPMS capabilities specified
+174:[    31.440] (II) modeset(0): Supported color encodings: RGB 4:4:4 
+175:[    31.440] (II) modeset(0): First detailed timing is preferred mode
+176:[    31.440] (II) modeset(0): Preferred mode is native pixel format and refresh rate
+177:[    31.440] (II) modeset(0): Display is continuous-frequency
+178:[    31.440] (II) modeset(0): redX: 0.640 redY: 0.330   greenX: 0.300 greenY: 0.600
+179:[    31.440] (II) modeset(0): blueX: 0.150 blueY: 0.060   whiteX: 0.313 whiteY: 0.329
+180:[    31.440] (II) modeset(0): Manufacturer's mask: 0
+181:[    31.440] (II) modeset(0): Supported detailed timing:
+182:[    31.440] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+183:[    31.440] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+184:[    31.440] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 1299 v_border: 0
+185:[    31.440] (II) modeset(0): Supported detailed timing:
+186:[    31.440] (II) modeset(0): clock: 445.8 MHz   Image Size:  344 x 215 mm
+187:[    31.440] (II) modeset(0): h_active: 1920  h_sync: 1968  h_sync_end 2000 h_blank_end 2080 h_border: 0
+188:[    31.440] (II) modeset(0): v_active: 1200  v_sync: 1210  v_sync_end 1216 v_blanking: 3572 v_border: 0
+189:[    31.440] (II) modeset(0): Ranges: V min: 60 V max: 165 Hz, H min: 215 H max: 215 kHz, PixClock max 455 MHz
+190:[    31.440] (II) modeset(0):  N160JME-GT1
+191:[    31.440] (II) modeset(0): Number of EDID sections to follow: 1
+192:[    31.440] (II) modeset(0): EDID (in hex):
+193:[    31.440] (II) modeset(0): 	00ffffffffffff000dae161600000000
+194:[    31.440] (II) modeset(0): 	22200104a522167803ee95a3544c9926
+195:[    31.440] (II) modeset(0): 	0f505400000001010101010101010101
+196:[    31.440] (II) modeset(0): 	01010101010126ae80a070b063403020
+197:[    31.440] (II) modeset(0): 	a60058d71000001826ae80a070b04449
+198:[    31.440] (II) modeset(0): 	3020a60058d710000018000000fd003c
+199:[    31.440] (II) modeset(0): 	a5d7d72d010a202020202020000000fe
+200:[    31.440] (II) modeset(0): 	004e3136304a4d452d4754310a2001df
+201:[    31.440] (II) modeset(0): 	70207902002b000627003ca400008100
+202:[    31.440] (II) modeset(0): 	13721a000003013ca5000000000000a5
+203:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+204:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+205:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+206:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+207:[    31.440] (II) modeset(0): 	00000000000000000000000000000000
+208:[    31.440] (II) modeset(0): 	00000000000000000000000000008390
+209:[    31.440] (II) modeset(0): Printing probed modes for output eDP-1
+348:[    31.441] (II) modeset(0): Output eDP-1 connected
+349:[    31.441] (II) modeset(0): Using exact sizes for initial modes
+350:[    31.441] (II) modeset(0): Output eDP-1 using initial mode 1920x1200 +0+0
+351:[    31.441] (==) modeset(0): Using gamma correction (1.0, 1.0, 1.0)
+352:[    31.441] (==) modeset(0): DPI set to (96, 96)
+368:[    31.459] (II) NVIDIA: The X server supports PRIME Render Offload.
+369:[    31.465] (--) NVIDIA(0): Valid display device(s) on GPU-0 at PCI:1:0:0
+377:[    31.477] (II) NVIDIA(G0):     PCI:1:0:0 (GPU-0)
+384:[    31.477] (--) NVIDIA(GPU-0): 
+388:[    31.478] (--) NVIDIA(GPU-0): 
+392:[    31.478] (--) NVIDIA(GPU-0): 
+396:[    31.479] (--) NVIDIA(GPU-0): 
+400:[    31.479] (--) NVIDIA(GPU-0): 
+404:[    31.479] (--) NVIDIA(GPU-0): 
+418:[    31.512] (==) modeset(0): Backing store enabled
+419:[    31.512] (==) modeset(0): Silken mouse enabled
+420:[    31.538] (II) modeset(0): Initializing kms color map for depth 24, 8 bpc.
+421:[    31.538] (==) modeset(0): DPMS enabled
+422:[    31.538] (II) modeset(0): [DRI2] Setup complete
+423:[    31.538] (II) modeset(0): [DRI2]   DRI driver: iris
+424:[    31.538] (II) modeset(0): [DRI2]   VDPAU driver: va_gl
+477:[    31.650] (II) GLX: Initialized DRI2 GL provider for screen 0
+484:[    31.652] (II) modeset(0): Damage tracking initialized
+485:[    31.652] (II) modeset(0): Setting screen physical size to 508 x 317
+690:[    32.699] (II) modeset(0): EDID vendor "CMN", prod id 5654
+691:[    32.699] (II) modeset(0): Using EDID range info for horizontal sync
+692:[    32.699] (II) modeset(0): Using EDID range info for vertical refresh
+696:[    32.701] (II) modeset(0): EDID vendor "CMN", prod id 5654
+697:[    32.701] (II) modeset(0): Using hsync ranges from config file
+698:[    32.701] (II) modeset(0): Using vrefresh ranges from config file
+705:[    32.701] (--) NVIDIA(GPU-0): 
+709:[    32.702] (--) NVIDIA(GPU-0): 
+713:[    32.702] (--) NVIDIA(GPU-0): 
+717:[    32.702] (--) NVIDIA(GPU-0): 
+721:[    32.703] (--) NVIDIA(GPU-0): 
+725:[    32.703] (--) NVIDIA(GPU-0): 
+726:[  3836.818] (II) modeset(0): EDID vendor "CMN", prod id 5654
+727:[  3836.818] (II) modeset(0): Using hsync ranges from config file
+728:[  3836.818] (II) modeset(0): Using vrefresh ranges from config file
+732:[  3836.820] (II) modeset(0): EDID vendor "CMN", prod id 5654
+733:[  3836.820] (II) modeset(0): Using hsync ranges from config file
+734:[  3836.820] (II) modeset(0): Using vrefresh ranges from config file
+741:[  3836.821] (--) NVIDIA(GPU-0): 
+745:[  3838.719] (--) NVIDIA(GPU-0): 
+749:[  3838.719] (--) NVIDIA(GPU-0): 
+753:[  3838.720] (--) NVIDIA(GPU-0): 
+757:[  3838.724] (--) NVIDIA(GPU-0): 
+761:[  3838.724] (--) NVIDIA(GPU-0): 
+762:[  3838.727] (II) modeset(0): EDID vendor "CMN", prod id 5654
+763:[  3838.727] (II) modeset(0): Using hsync ranges from config file
+764:[  3838.727] (II) modeset(0): Using vrefresh ranges from config file
+768:[  3838.768] (II) modeset(0): EDID vendor "CMN", prod id 5654
+769:[  3838.768] (II) modeset(0): Using hsync ranges from config file
+770:[  3838.768] (II) modeset(0): Using vrefresh ranges from config file
+774:[  3838.771] (II) modeset(0): EDID vendor "CMN", prod id 5654
+775:[  3838.771] (II) modeset(0): Using hsync ranges from config file
+776:[  3838.771] (II) modeset(0): Using vrefresh ranges from config file
+783:[  3838.771] (--) NVIDIA(GPU-0): 
+787:[  3838.771] (--) NVIDIA(GPU-0): 
+791:[  3838.771] (--) NVIDIA(GPU-0): 
+795:[  3838.772] (--) NVIDIA(GPU-0): 
+799:[  3838.772] (--) NVIDIA(GPU-0): 
+803:[  3838.772] (--) NVIDIA(GPU-0): 
+
+===== PREVIOUS XORG NVIDIA DEVICE / PROVIDER SETUP =====
+27301:[321633.583] (--) NVIDIA(GPU-0): 
+27305:[321633.583] (--) NVIDIA(GPU-0): 
+27309:[321633.583] (--) NVIDIA(GPU-0): 
+27313:[321633.583] (--) NVIDIA(GPU-0): 
+27314:[323027.058] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27315:[323027.058] (II) modeset(0): Using hsync ranges from config file
+27316:[323027.058] (II) modeset(0): Using vrefresh ranges from config file
+27320:[323027.060] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27321:[323027.060] (II) modeset(0): Using hsync ranges from config file
+27322:[323027.060] (II) modeset(0): Using vrefresh ranges from config file
+27329:[323027.061] (--) NVIDIA(GPU-0): 
+27333:[323027.061] (--) NVIDIA(GPU-0): 
+27337:[323027.061] (--) NVIDIA(GPU-0): 
+27341:[323027.061] (--) NVIDIA(GPU-0): 
+27345:[323027.061] (--) NVIDIA(GPU-0): 
+27349:[323027.061] (--) NVIDIA(GPU-0): 
+27350:[325238.526] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27351:[325238.526] (II) modeset(0): Using hsync ranges from config file
+27352:[325238.526] (II) modeset(0): Using vrefresh ranges from config file
+27356:[325238.529] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27357:[325238.529] (II) modeset(0): Using hsync ranges from config file
+27358:[325238.529] (II) modeset(0): Using vrefresh ranges from config file
+27365:[325238.529] (--) NVIDIA(GPU-0): 
+27369:[325238.530] (--) NVIDIA(GPU-0): 
+27373:[325238.530] (--) NVIDIA(GPU-0): 
+27377:[325238.530] (--) NVIDIA(GPU-0): 
+27381:[325238.530] (--) NVIDIA(GPU-0): 
+27385:[325238.530] (--) NVIDIA(GPU-0): 
+27386:[325269.341] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27387:[325269.341] (II) modeset(0): Using hsync ranges from config file
+27388:[325269.341] (II) modeset(0): Using vrefresh ranges from config file
+27392:[325269.344] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27393:[325269.344] (II) modeset(0): Using hsync ranges from config file
+27394:[325269.344] (II) modeset(0): Using vrefresh ranges from config file
+27401:[325269.344] (--) NVIDIA(GPU-0): 
+27405:[325269.345] (--) NVIDIA(GPU-0): 
+27409:[325269.345] (--) NVIDIA(GPU-0): 
+27413:[325269.345] (--) NVIDIA(GPU-0): 
+27417:[325269.345] (--) NVIDIA(GPU-0): 
+27421:[325269.345] (--) NVIDIA(GPU-0): 
+27422:[325300.098] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27423:[325300.098] (II) modeset(0): Using hsync ranges from config file
+27424:[325300.098] (II) modeset(0): Using vrefresh ranges from config file
+27428:[325300.100] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27429:[325300.100] (II) modeset(0): Using hsync ranges from config file
+27430:[325300.100] (II) modeset(0): Using vrefresh ranges from config file
+27437:[325300.101] (--) NVIDIA(GPU-0): 
+27441:[325300.101] (--) NVIDIA(GPU-0): 
+27445:[325300.101] (--) NVIDIA(GPU-0): 
+27449:[325300.101] (--) NVIDIA(GPU-0): 
+27453:[325300.101] (--) NVIDIA(GPU-0): 
+27457:[325300.101] (--) NVIDIA(GPU-0): 
+27458:[325330.840] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27459:[325330.840] (II) modeset(0): Using hsync ranges from config file
+27460:[325330.840] (II) modeset(0): Using vrefresh ranges from config file
+27464:[325330.842] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27465:[325330.842] (II) modeset(0): Using hsync ranges from config file
+27466:[325330.842] (II) modeset(0): Using vrefresh ranges from config file
+27473:[325330.843] (--) NVIDIA(GPU-0): 
+27477:[325330.843] (--) NVIDIA(GPU-0): 
+27481:[325330.843] (--) NVIDIA(GPU-0): 
+27485:[325330.843] (--) NVIDIA(GPU-0): 
+27489:[325330.843] (--) NVIDIA(GPU-0): 
+27493:[325330.843] (--) NVIDIA(GPU-0): 
+27494:[329233.923] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27495:[329233.923] (II) modeset(0): Using hsync ranges from config file
+27496:[329233.923] (II) modeset(0): Using vrefresh ranges from config file
+27500:[329233.925] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27501:[329233.925] (II) modeset(0): Using hsync ranges from config file
+27502:[329233.925] (II) modeset(0): Using vrefresh ranges from config file
+27509:[329233.926] (--) NVIDIA(GPU-0): 
+27513:[329233.926] (--) NVIDIA(GPU-0): 
+27517:[329233.926] (--) NVIDIA(GPU-0): 
+27521:[329233.926] (--) NVIDIA(GPU-0): 
+27525:[329233.926] (--) NVIDIA(GPU-0): 
+27529:[329233.926] (--) NVIDIA(GPU-0): 
+27530:[329715.356] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27531:[329715.356] (II) modeset(0): Using hsync ranges from config file
+27532:[329715.356] (II) modeset(0): Using vrefresh ranges from config file
+27536:[329715.358] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27537:[329715.358] (II) modeset(0): Using hsync ranges from config file
+27538:[329715.358] (II) modeset(0): Using vrefresh ranges from config file
+27545:[329715.359] (--) NVIDIA(GPU-0): 
+27549:[329715.359] (--) NVIDIA(GPU-0): 
+27553:[329715.359] (--) NVIDIA(GPU-0): 
+27557:[329715.359] (--) NVIDIA(GPU-0): 
+27561:[329715.359] (--) NVIDIA(GPU-0): 
+27565:[329715.359] (--) NVIDIA(GPU-0): 
+27566:[336212.798] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27567:[336212.798] (II) modeset(0): Using hsync ranges from config file
+27568:[336212.798] (II) modeset(0): Using vrefresh ranges from config file
+27572:[336212.801] (II) modeset(0): EDID vendor "CMN", prod id 5654
+27573:[336212.801] (II) modeset(0): Using hsync ranges from config file
+27574:[336212.801] (II) modeset(0): Using vrefresh ranges from config file
+27581:[336212.801] (--) NVIDIA(GPU-0): 
+27585:[336212.801] (--) NVIDIA(GPU-0): 
+27589:[336212.801] (--) NVIDIA(GPU-0): 
+27593:[336212.801] (--) NVIDIA(GPU-0): 
+27597:[336212.801] (--) NVIDIA(GPU-0): 
+27601:[336212.801] (--) NVIDIA(GPU-0): 
+
+===== NVIDIA DRM MODULE LOAD DETAILS =====
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:51:09 EST 2026
+GCC version:  gcc version 14.2.0 (Debian 14.2.0-19) 
+
+nvidia_drm            159744  3
+nvidia_modeset       2035712  4 nvidia_drm
+nvidia_uvm           1966080  0
+nvidia              18145280  50 nvidia_uvm,nvidia_modeset
+nvidia_wmi_ec_backlight    12288  0
+i915                 4386816  23
+ NORMAL [22:01:14] jimmydev@mythos1:~ (master*)$
