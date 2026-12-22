@@ -7270,3 +7270,53 @@ bash: modinfo: command not found
 name, driver_version, pci.bus_id
 NVIDIA GeForce RTX 4060 Laptop GPU, 620.70.10, 00000000:01:00.0
  NORMAL [21:45:02] jimmydev@mythos1:~ (master*)$
+
+
+  NORMAL [21:45:02] jimmydev@mythos1:~ (master*)$ printf '\n===== LOADED MODULE LICENSES =====\n'
+/usr/sbin/modinfo -F license nvidia
+/usr/sbin/modinfo -F license nvidia_modeset
+/usr/sbin/modinfo -F filename nvidia
+printf '\n===== NVIDIA MODULE BUILD =====\n'
+cat /proc/driver/nvidia/version
+
+printf '\n===== PACKAGE RELATIONSHIPS =====\n'
+dpkg-query -s nvidia-driver nvidia-kernel-dkms nvidia-kernel-open-dkms nvidia-open cuda-drivers | grep -E '^(Package|Version|Depends|Pre-Depends|Description):'
+
+printf '\n===== NVIDIA DKMS SOURCE =====\n'
+find /usr/src -maxdepth 2 -name dkms.conf -print
+
+===== LOADED MODULE LICENSES =====
+Dual MIT/GPL
+Dual MIT/GPL
+/lib/modules/6.12.121+deb13-amd64/updates/dkms/nvidia.ko.xz
+
+===== NVIDIA MODULE BUILD =====
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:51:09 EST 2026
+GCC version:  gcc version 14.2.0 (Debian 14.2.0-19) 
+
+===== PACKAGE RELATIONSHIPS =====
+Package: nvidia-driver
+Version: 620.70.10-1
+Depends: nvidia-driver-libs (= 620.70.10-1), nvidia-kernel-support (= 620.70.10-1), xserver-xorg-video-nvidia (= 620.70.10-1), nvidia-vdpau-driver (= 620.70.10-1), nvidia-kernel-open-dkms (= 620.70.10-1), nvidia-powerd (= 620.70.10-1)
+Description: NVIDIA metapackage
+Package: nvidia-kernel-dkms
+Version: 620.70.10-1
+Depends: nvidia-kernel-open-dkms (= 620.70.10-1)
+Description: Transitional dummy package
+Package: nvidia-kernel-open-dkms
+Version: 620.70.10-1
+Depends: dkms (>= 3.1.8), firmware-nvidia-gsp (= 620.70.10-1), g++
+Pre-Depends: nvidia-installer-cleanup
+Description: NVIDIA binary kernel module DKMS source open flavor
+Package: nvidia-open
+Version: 620.70.10-1
+Depends: nvidia-kernel-open-dkms (>= 620.70.10), nvidia-driver (>= 620.70.10), nvidia-driver-cuda (>= 620.70.10), libnvidia-fbc1 (>= 620.70.10), nvidia-settings (>= 620.70.10), nvidia-xconfig (>= 620.70.10)
+Description: NVIDIA Driver meta-package, Open GPU kernel modules, latest version
+Package: cuda-drivers
+Version: 620.70.10-1
+Depends: nvidia-open (>= 620.70.10)
+Description: Transitional dummy package
+
+===== NVIDIA DKMS SOURCE =====
+/usr/src/nvidia-620.70.10/dkms.conf
+ NORMAL [21:46:59] jimmydev@mythos1:~ (master*)$
