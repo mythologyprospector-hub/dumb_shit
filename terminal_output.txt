@@ -8455,3 +8455,184 @@ grep -niE 'NVIDIA.*(error|warning|failed)|(^| )(\(EE\)|\(WW\))' \
 26376:[249625.336] (EE) event2  - Power Button: client bug: event processing lagging behind by 954ms, your system is too slow
 26593:[277939.287] (EE) event2  - Power Button: client bug: event processing lagging behind by 956ms, your system is too slow
  NORMAL [22:02:25] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [22:02:25] jimmydev@mythos1:~ (master*)$ printf '\n===== NVIDIA / ACPI / PCI POWER EVENTS THIS BOOT =====\n'
+sudo journalctl -k -b --no-pager -o short-iso | grep -iE 'nvidia|gsp|nvrm|acpi|pci.*(power|d3|error)|suspend|resume|runtime pm' | tail -n 160
+
+printf '\n===== NVIDIA PCI POWER STATE NOW =====\n'
+printf 'Power state: '
+cat /sys/bus/pci/devices/0000:01:00.0/power_state
+printf 'Runtime status: '
+cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status
+printf 'Runtime control: '
+cat /sys/bus/pci/devices/0000:01:00.0/power/control
+
+===== NVIDIA / ACPI / PCI POWER EVENTS THIS BOOT =====
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving DBG2 table memory at [mem 0x5ba14000-0x5ba14053]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving DMAR table memory at [mem 0x5ba13000-0x5ba13087]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba0c000-0x5ba12f1e]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving UEFI table memory at [mem 0x5b827000-0x5b827639]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving UEFI table memory at [mem 0x5b826000-0x5b82605b]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba0a000-0x5ba0b458]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba06000-0x5ba099d9]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba02000-0x5ba059d9]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba01000-0x5ba01130]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving SSDT table memory at [mem 0x5ba00000-0x5ba000f7]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving FPDT table memory at [mem 0x5b9ff000-0x5b9ff043]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving PHAT table memory at [mem 0x5bacd000-0x5bacd5cc]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Reserving BGRT table memory at [mem 0x5b9fe000-0x5b9fe037]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: PM-Timer IO Port: 0x1808
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x01] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x02] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x03] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x04] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x05] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x06] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x07] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x08] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x09] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0a] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0b] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0c] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0d] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0e] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0f] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x10] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x11] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x12] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x13] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x14] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x15] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x16] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x17] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x00] high edge lint[0x1])
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Using ACPI (MADT) for SMP configuration information
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: HPET id: 0x8086a201 base: 0xfed00000
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Core revision 20240827
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: PM: Registering ACPI NVS region [mem 0x58a0f000-0x5b9befff] (50003968 bytes)
+2026-12-21T20:52:09-05:00 mythos1 kernel: acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Added _OSI(Module Device)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Added _OSI(Processor Device)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Added _OSI(Processor Aggregator Device)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: 24 ACPI AML tables successfully acquired and loaded
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A73C00 000394 (v02 PmRef  Cpu0Cst  00003001 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A6D800 00053F (v02 PmRef  Cpu0Ist  00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C68F3400 0001AB (v02 PmRef  Cpu0Psd  00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A6E000 0004B5 (v02 PmRef  Cpu0Hwp  00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F2000 001BAF (v02 PmRef  ApIst    00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F0000 001038 (v02 PmRef  ApHwp    00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F4000 001349 (v02 PmRef  ApPsd    00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73EC000 000FBB (v02 PmRef  ApCst    00003000 INTL 20200717)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: EC started
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: interrupt blocked
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: Boot DSDT EC used to handle transactions
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Interpreter enabled
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: PM: (supports S0 S3 S4 S5)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Using IOAPIC for interrupt routing
+2026-12-21T20:52:09-05:00 mythos1 kernel: PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: Enabled 9 GPEs in block 00 to 7F
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.PEG1.PXP_: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.XHCI.RHUB.HS14.BTRT: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.XHCI.RHUB.HS14.DBTR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.PAUD: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.I2C1.PXTC: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.I2C1.PTPL: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.CNVW.WRST: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.RP17.PXP_: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.PEG2.NVPR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL0.V0PR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL1.V1PR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL2.V2PR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL3.V3PR: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \PIN_: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \SPR4: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \SPR5: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \SPR6: New power resource
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: PCI Root Bridge [PC00] (domain 0000 [bus 00-e0])
+2026-12-21T20:52:09-05:00 mythos1 kernel: acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+2026-12-21T20:52:09-05:00 mythos1 kernel: acpi PNP0A08:00: _OSC: OS now controls [PCIeHotplug SHPCHotplug PME AER PCIeCapability LTR]
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:01.0: PME# supported from D0 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:14.0: PME# supported from D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:14.3: PME# supported from D0 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:16.0: PME# supported from D3hot
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:1b.0: PME# supported from D0 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:1c.0: PME# supported from D0 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:00:1f.3: PME# supported from D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:01:00.0: PME# supported from D0 D3hot
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:02:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:03:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:03:01.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:03:02.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:03:03.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:04:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:23:00.0: PME# supported from D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:43:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PEPD: Duplicate LPS0 _DSM functions (mask: 0x1)
+2026-12-21T20:52:09-05:00 mythos1 kernel: Low-power S0 idle used by default for system suspend
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: interrupt unblocked
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: event unblocked
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: EC: GPE=0x6e
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: Boot DSDT EC initialization complete
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: EC: Used to handle transactions and events
+2026-12-21T20:52:09-05:00 mythos1 kernel: PCI: Using ACPI for IRQ routing
+2026-12-21T20:52:09-05:00 mythos1 kernel: pnp: PnP ACPI init
+2026-12-21T20:52:09-05:00 mythos1 kernel: pnp: PnP ACPI: found 7 devices
+2026-12-21T20:52:09-05:00 mythos1 kernel: clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:01:00.1: extending delay after power-on from D3hot to 20 msec
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 0000:01:00.1: D0 power state depends on 0000:01:00.0
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: thermal: Thermal Zone [TZ00] (80 C)
+2026-12-21T20:52:09-05:00 mythos1 kernel: hpet_acpi_add: no address or irqs in _CRS
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: button: Lid Switch [LID0]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: button: Power Button [PWRB]
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: battery: Slot [BAT1] (battery present)
+2026-12-21T20:52:09-05:00 mythos1 kernel: pci 10000:e0:01.1: PME# supported from D0 D3hot D3cold
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: bus type USB registered
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: bus type drm_connector registered
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: bus type thunderbolt registered
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: video: [Firmware Bug]: ACPI(PEGP) defines _DOD but not _DOS
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: video: Video Device [PEGP] (multi-head: yes  rom: no  post: no)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: video: Video Device [GFX0] (multi-head: yes  rom: no  post: no)
+2026-12-21T20:52:09-05:00 mythos1 kernel: ACPI: AC: AC Adapter [ACAD] (off-line)
+2026-12-21T20:52:09-05:00 mythos1 kernel: acer_wmi: Acer Laptop ACPI-WMI Extras
+2026-12-21T20:52:10-05:00 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input14
+2026-12-21T20:52:10-05:00 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input15
+2026-12-21T20:52:10-05:00 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input16
+2026-12-21T20:52:10-05:00 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input17
+2026-12-21T20:52:10-05:00 mythos1 kernel: nvidia: loading out-of-tree module taints kernel.
+2026-12-21T20:52:10-05:00 mythos1 kernel: nvidia: module verification failed: signature and/or required key missing - tainting kernel
+2026-12-21T20:52:10-05:00 mythos1 kernel: nvidia-nvlink: Nvlink Core is being initialized, major device number 234
+2026-12-21T20:52:10-05:00 mythos1 kernel: nvidia 0000:01:00.0: enabling device (0106 -> 0107)
+2026-12-21T20:52:10-05:00 mythos1 kernel: nvidia 0000:01:00.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=none:owns=none
+2026-12-21T20:52:11-05:00 mythos1 kernel: NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:51:09 EST 2026
+2026-12-21T20:52:11-05:00 mythos1 kernel: nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:50:59 EST 2026
+2026-12-21T20:52:11-05:00 mythos1 kernel: [drm] [nvidia-drm] [GPU ID 0x00000100] Loading driver
+2026-12-21T20:52:11-05:00 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+2026-12-21T20:52:11-05:00 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+2026-12-21T20:52:11-05:00 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+2026-12-21T20:52:11-05:00 mythos1 kernel: [drm] Initialized nvidia-drm 0.0.0 for 0000:01:00.0 on minor 1
+2026-12-21T20:52:11-05:00 mythos1 kernel: nvidia 0000:01:00.0: [drm] Cannot find any crtc or sizes
+2026-12-21T20:52:28-05:00 mythos1 kernel: audit: type=1400 audit(1797904348.704:133): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+2026-12-21T20:52:28-05:00 mythos1 kernel: audit: type=1400 audit(1797904348.704:135): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidiactl" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+2026-12-21T20:52:28-05:00 mythos1 kernel: audit: type=1400 audit(1797904348.784:138): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+2026-12-21T20:52:28-05:00 mythos1 kernel: audit: type=1400 audit(1797904348.784:140): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+2026-12-21T20:52:28-05:00 mythos1 kernel: audit: type=1400 audit(1797904348.784:141): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+
+===== NVIDIA PCI POWER STATE NOW =====
+Power state: D3cold
+Runtime status: suspended
+Runtime control: auto
+ NORMAL [22:03:51] jimmydev@mythos1:~ (master*)$
