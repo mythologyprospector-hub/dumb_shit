@@ -7042,3 +7042,231 @@ Dec 21 20:51:31 mythos1 kernel: atkbd serio0: Use 'setkeycodes 67 <keycode>' to 
 Dec 21 20:51:31 mythos1 kernel: atkbd serio0: Unknown key released (translated set 2, code 0x67 on isa0060/serio0).
 Dec 21 20:51:31 mythos1 kernel: atkbd serio0: Use 'setkeycodes 67 <keycode>' to make it known.
  NORMAL [21:38:33] jimmydev@mythos1:~ (master*)$ 
+
+
+  NORMAL [21:38:33] jimmydev@mythos1:~ (master*)$ printf '\n===== NVIDIA PACKAGE INVENTORY =====\n'
+dpkg-query -W -f='${binary:Package}\t${Version}\n' 'nvidia*' 'libnvidia*' 'cuda-drivers*' 2>/dev/null
+
+printf '\n===== APT PACKAGE SOURCES / PRIORITIES =====\n'
+apt-cache policy nvidia-driver nvidia-kernel-dkms nvidia-open-kernel-dkms nvidia-driver-pinning-620 cuda-drivers
+
+printf '\n===== DKMS STATUS =====\n'
+/usr/sbin/dkms status
+
+printf '\n===== LOADED NVIDIA MODULE =====\n'
+modinfo -F version nvidia
+modinfo -F filename nvidia
+modinfo -F license nvidia
+
+printf '\n===== GPU IDENTIFICATION =====\n'
+nvidia-smi --query-gpu=name,driver_version,pci.bus_id --format=csv
+
+===== NVIDIA PACKAGE INVENTORY =====
+cuda-drivers	620.70.10-1
+libnvidia-allocator1:amd64	620.70.10-1
+libnvidia-api1:amd64	620.70.10-1
+libnvidia-cfg.so.1	
+libnvidia-cfg1:amd64	620.70.10-1
+libnvidia-egl-gbm1:amd64	1.1.4-2
+libnvidia-egl-wayland21:amd64	1.0.2-1
+libnvidia-egl-xcb1:amd64	1:1.0.6-1
+libnvidia-egl-xlib1:amd64	1:1.0.6-1
+libnvidia-eglcore:amd64	620.70.10-1
+libnvidia-encode1:amd64	620.70.10-1
+libnvidia-fbc	
+libnvidia-fbc1:amd64	620.70.10-1
+libnvidia-fmdrv1:amd64	620.70.10-1
+libnvidia-glcore:amd64	620.70.10-1
+libnvidia-glvkspirv:amd64	620.70.10-1
+libnvidia-gpucomp:amd64	620.70.10-1
+libnvidia-gpucomp-620.70.10	
+libnvidia-gpucomp1	
+libnvidia-imex1:amd64	620.70.10-1
+libnvidia-ml.so.1	
+libnvidia-ml1:amd64	620.70.10-1
+libnvidia-ngx1	620.70.10-1
+libnvidia-nvvm4:amd64	620.70.10-1
+libnvidia-nvvm704:amd64	620.70.10-1
+libnvidia-opticalflow1:amd64	620.70.10-1
+libnvidia-pkcs11-openssl3:amd64	620.70.10-1
+libnvidia-present:amd64	620.70.10-1
+libnvidia-ptxjitcompiler1:amd64	620.70.10-1
+libnvidia-rtcore:amd64	620.70.10-1
+libnvidia-sandboxutils:amd64	620.70.10-1
+libnvidia-tileiras:amd64	620.70.10-1
+libnvidia-vksc-core	620.70.10-1
+nvidia-alternative	
+nvidia-cuda-mps	
+nvidia-detect	
+nvidia-driver	620.70.10-1
+nvidia-driver-bin	
+nvidia-driver-cuda	620.70.10-1
+nvidia-driver-libs:amd64	620.70.10-1
+nvidia-driver-pinning-620	
+nvidia-egl-common	
+nvidia-egl-icd	620.70.10-1
+nvidia-egl-wayland-common	
+nvidia-installer-cleanup	
+nvidia-kernel-620.70.10	
+nvidia-kernel-common	
+nvidia-kernel-dkms	620.70.10-1
+nvidia-kernel-open-dkms	620.70.10-1
+nvidia-kernel-source	
+nvidia-kernel-support	620.70.10-1
+nvidia-legacy-340xx-vdpau-driver	
+nvidia-legacy-390xx-vdpau-driver	
+nvidia-legacy-check	
+nvidia-libopencl1	
+nvidia-libopencl1-dev	
+nvidia-modprobe	620.70.10-1
+nvidia-open	620.70.10-1
+nvidia-open-620	
+nvidia-opencl-common	
+nvidia-opencl-icd:amd64	620.70.10-1
+nvidia-persistenced	620.70.10-1
+nvidia-powerd	620.70.10-1
+nvidia-settings	620.70.10-1
+nvidia-smi	
+nvidia-support	
+nvidia-suspend-common	
+nvidia-tesla-418-vdpau-driver	
+nvidia-tesla-440-vdpau-driver	
+nvidia-vdpau-driver:amd64	620.70.10-1
+nvidia-vulkan-common	
+nvidia-vulkan-icd:amd64	620.70.10-1
+nvidia-xconfig	620.70.10-1
+
+===== APT PACKAGE SOURCES / PRIORITIES =====
+nvidia-driver:
+  Installed: 620.70.10-1
+  Candidate: 620.70.10-1
+  Version table:
+ *** 620.70.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+        100 /var/lib/dpkg/status
+     620.70.06-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-2 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.57.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.43.02-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.13-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.91.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.71.05-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.58.03-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.45.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.48.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.44.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+nvidia-kernel-dkms:
+  Installed: 620.70.10-1
+  Candidate: 620.70.10-1
+  Version table:
+ *** 620.70.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+        100 /var/lib/dpkg/status
+     620.70.06-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-2 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.57.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.43.02-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.13-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.91.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.71.05-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.58.03-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.45.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.48.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.44.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+nvidia-open-kernel-dkms:
+  Installed: (none)
+  Candidate: 550.163.01-2
+  Version table:
+     550.163.01-2 500
+        500 http://deb.debian.org/debian trixie/contrib amd64 Packages
+nvidia-driver-pinning-620:
+  Installed: (none)
+  Candidate: 620-2
+  Version table:
+     620-2 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+cuda-drivers:
+  Installed: 620.70.10-1
+  Candidate: 620.70.10-1
+  Version table:
+ *** 620.70.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+        100 /var/lib/dpkg/status
+     620.70.06-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.10-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-2 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     615.71.09-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.57.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     610.43.02-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.13-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.112.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.91.07-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.71.05-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.58.03-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     595.45.04-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.48.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+     590.44.01-1 500
+        500 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  Packages
+
+===== DKMS STATUS =====
+nvidia/620.70.10, 6.12.113+deb13-amd64, x86_64: installed
+nvidia/620.70.10, 6.12.117+deb13-amd64, x86_64: installed
+nvidia/620.70.10, 6.12.118+deb13-amd64, x86_64: installed
+nvidia/620.70.10, 6.12.121+deb13-amd64, x86_64: installed
+
+===== LOADED NVIDIA MODULE =====
+bash: modinfo: command not found
+bash: modinfo: command not found
+bash: modinfo: command not found
+
+===== GPU IDENTIFICATION =====
+name, driver_version, pci.bus_id
+NVIDIA GeForce RTX 4060 Laptop GPU, 620.70.10, 00000000:01:00.0
+ NORMAL [21:45:02] jimmydev@mythos1:~ (master*)$
