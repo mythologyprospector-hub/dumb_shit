@@ -8817,3 +8817,256 @@ ls -l ~/.local/bin/world-seed-see 2>/dev/null || true
 /home/jimmydev/.local/bin/world-seed-see
 -rwx--x--x 1 jimmydev jimmydev 100 Oct 24 13:54 /home/jimmydev/.local/bin/world-seed-see
  NORMAL [22:11:27] jimmydev@mythos1:~/projects (master*)$
+
+
+
+ NORMAL [22:11:27] jimmydev@mythos1:~/projects (master*)$ cd ~/projects || exit 1
+
+printf '\n===== TIME AND BOOT =====\n'
+date
+uptime -s
+who -b
+
+printf '\n===== RECENT BOOT HISTORY =====\n'
+journalctl --list-boots --no-pager | tail -n 6
+
+printf '\n===== SUSPEND / RESUME / NVIDIA KERNEL EVENTS =====\n'
+sudo journalctl -b -k --since "2026-12-21 20:00:00" --no-pager \
+  | grep -Ei 'suspend|resume|hibernat|ACPI|NVIDIA|nvidia|GSP|Xid|Oops|BUG:|Call Trace|fallen off the bus' \
+  | tail -n 180
+
+printf '\n===== NVIDIA GPU STATUS =====\n'
+nvidia-smi
+
+printf '\n===== GPU PCI AND POWER STATUS =====\n'
+lspci -s 01:00.0 -vv | grep -E 'Device:|LnkSta:|DevSta:|UESta:|CESta:'
+printf 'Runtime power control: '
+cat /sys/bus/pci/devices/0000:01:00.0/power/control
+printf 'Runtime power status: '
+cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status
+
+===== TIME AND BOOT =====
+Tue Dec 22 01:19:24 PM EST 2026
+2026-12-21 20:51:57
+         system boot  2026-12-21 20:52
+
+===== RECENT BOOT HISTORY =====
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+ -5 2d4e3e511c9b497598a4ec6a0cb10bb9 Mon 2026-11-23 14:29:02 EST Mon 2026-11-23 15:08:59 EST
+ -4 3845336fbecb48e68a72d590d2e83b42 Mon 2026-11-23 15:09:40 EST Mon 2026-11-23 15:19:28 EST
+ -3 7fd70dab8c36450893b58d48db0cced1 Mon 2026-11-23 15:20:18 EST Wed 2026-12-09 10:43:50 EST
+ -2 ab2bfdef45fd4171bb79d820a82b9c97 Wed 2026-12-09 10:44:46 EST Wed 2026-12-09 10:52:19 EST
+ -1 483dc3b076464d75b08ccdae21fc605d Wed 2026-12-09 10:53:34 EST Mon 2026-12-21 20:51:31 EST
+  0 f89e94eda91f45ce98e582db9b2ffc72 Mon 2026-12-21 20:52:18 EST Tue 2026-12-22 13:19:18 EST
+
+===== SUSPEND / RESUME / NVIDIA KERNEL EVENTS =====
+[sudo] password for jimmydev: 
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0b] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0c] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0d] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0e] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x0f] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x10] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x11] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x12] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x13] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x14] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x15] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x16] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x17] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: LAPIC_NMI (acpi_id[0x00] high edge lint[0x1])
+Dec 21 20:52:09 mythos1 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+Dec 21 20:52:09 mythos1 kernel: ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Using ACPI (MADT) for SMP configuration information
+Dec 21 20:52:09 mythos1 kernel: ACPI: HPET id: 0x8086a201 base: 0xfed00000
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x495c8000-0x496bbfff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x4f4bf000-0x4f4bffff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x54259000-0x54b58fff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x5696f000-0x5bafefff]
+Dec 21 20:52:09 mythos1 kernel: PM: hibernation: Registered nosave memory: [mem 0x5bb00000-0xffffffff]
+Dec 21 20:52:09 mythos1 kernel: ACPI: Core revision 20240827
+Dec 21 20:52:09 mythos1 kernel: ACPI: PM: Registering ACPI NVS region [mem 0x58a0f000-0x5b9befff] (50003968 bytes)
+Dec 21 20:52:09 mythos1 kernel: acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+Dec 21 20:52:09 mythos1 kernel: ACPI: Added _OSI(Module Device)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Added _OSI(Processor Device)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Added _OSI(Processor Aggregator Device)
+Dec 21 20:52:09 mythos1 kernel: ACPI: 24 ACPI AML tables successfully acquired and loaded
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A73C00 000394 (v02 PmRef  Cpu0Cst  00003001 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A6D800 00053F (v02 PmRef  Cpu0Ist  00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C68F3400 0001AB (v02 PmRef  Cpu0Psd  00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C6A6E000 0004B5 (v02 PmRef  Cpu0Hwp  00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F2000 001BAF (v02 PmRef  ApIst    00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F0000 001038 (v02 PmRef  ApHwp    00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73F4000 001349 (v02 PmRef  ApPsd    00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Dynamic OEM Table Load:
+Dec 21 20:52:09 mythos1 kernel: ACPI: SSDT 0xFFFF89C1C73EC000 000FBB (v02 PmRef  ApCst    00003000 INTL 20200717)
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: EC started
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: Boot DSDT EC used to handle transactions
+Dec 21 20:52:09 mythos1 kernel: ACPI: Interpreter enabled
+Dec 21 20:52:09 mythos1 kernel: ACPI: PM: (supports S0 S3 S4 S5)
+Dec 21 20:52:09 mythos1 kernel: ACPI: Using IOAPIC for interrupt routing
+Dec 21 20:52:09 mythos1 kernel: PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+Dec 21 20:52:09 mythos1 kernel: ACPI: Enabled 9 GPEs in block 00 to 7F
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.PEG1.PXP_: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.XHCI.RHUB.HS14.BTRT: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.XHCI.RHUB.HS14.DBTR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.PAUD: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.I2C1.PXTC: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.I2C1.PTPL: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.CNVW.WRST: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.RP17.PXP_: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.PEG2.NVPR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL0.V0PR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL1.V1PR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL2.V2PR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.VMD0.VOL3.V3PR: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \PIN_: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \SPR4: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \SPR5: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: \SPR6: New power resource
+Dec 21 20:52:09 mythos1 kernel: ACPI: PCI Root Bridge [PC00] (domain 0000 [bus 00-e0])
+Dec 21 20:52:09 mythos1 kernel: acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+Dec 21 20:52:09 mythos1 kernel: acpi PNP0A08:00: _OSC: OS now controls [PCIeHotplug SHPCHotplug PME AER PCIeCapability LTR]
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PEPD: Duplicate LPS0 _DSM functions (mask: 0x1)
+Dec 21 20:52:09 mythos1 kernel: Low-power S0 idle used by default for system suspend
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: event unblocked
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: EC_CMD/EC_SC=0x66, EC_DATA=0x62
+Dec 21 20:52:09 mythos1 kernel: ACPI: EC: GPE=0x6e
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: Boot DSDT EC initialization complete
+Dec 21 20:52:09 mythos1 kernel: ACPI: \_SB_.PC00.LPCB.EC0_: EC: Used to handle transactions and events
+Dec 21 20:52:09 mythos1 kernel: PCI: Using ACPI for IRQ routing
+Dec 21 20:52:09 mythos1 kernel: pnp: PnP ACPI init
+Dec 21 20:52:09 mythos1 kernel: pnp: PnP ACPI: found 7 devices
+Dec 21 20:52:09 mythos1 kernel: clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+Dec 21 20:52:09 mythos1 kernel: ACPI: thermal: Thermal Zone [TZ00] (80 C)
+Dec 21 20:52:09 mythos1 kernel: hpet_acpi_add: no address or irqs in _CRS
+Dec 21 20:52:09 mythos1 kernel: ACPI: button: Lid Switch [LID0]
+Dec 21 20:52:09 mythos1 kernel: ACPI: button: Power Button [PWRB]
+Dec 21 20:52:09 mythos1 kernel: ACPI: battery: Slot [BAT1] (battery present)
+Dec 21 20:52:09 mythos1 kernel: ACPI: bus type USB registered
+Dec 21 20:52:09 mythos1 kernel: ACPI: bus type drm_connector registered
+Dec 21 20:52:09 mythos1 kernel: r8169 0000:43:00.0 eth0: RTL8125B, 40:c2:ba:f9:76:6b, XID 641, IRQ 148
+Dec 21 20:52:09 mythos1 kernel: ACPI: bus type thunderbolt registered
+Dec 21 20:52:09 mythos1 kernel: ACPI: video: [Firmware Bug]: ACPI(PEGP) defines _DOD but not _DOS
+Dec 21 20:52:09 mythos1 kernel: ACPI: video: Video Device [PEGP] (multi-head: yes  rom: no  post: no)
+Dec 21 20:52:09 mythos1 kernel: ACPI: video: Video Device [GFX0] (multi-head: yes  rom: no  post: no)
+Dec 21 20:52:09 mythos1 systemd[1]: Starting systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info...
+Dec 21 20:52:09 mythos1 kernel: ACPI: AC: AC Adapter [ACAD] (off-line)
+Dec 21 20:52:09 mythos1 kernel: acer_wmi: Acer Laptop ACPI-WMI Extras
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input14
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input15
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input16
+Dec 21 20:52:10 mythos1 kernel: input: HDA NVidia HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.0/0000:01:00.1/sound/card0/input17
+Dec 21 20:52:10 mythos1 kernel: nvidia: loading out-of-tree module taints kernel.
+Dec 21 20:52:10 mythos1 kernel: nvidia: module verification failed: signature and/or required key missing - tainting kernel
+Dec 21 20:52:10 mythos1 kernel: nvidia-nvlink: Nvlink Core is being initialized, major device number 234
+Dec 21 20:52:10 mythos1 kernel: nvidia 0000:01:00.0: enabling device (0106 -> 0107)
+Dec 21 20:52:10 mythos1 kernel: nvidia 0000:01:00.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=none:owns=none
+Dec 21 20:52:11 mythos1 kernel: NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:51:09 EST 2026
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for x86_64  620.70.10  Release Build  (root@mythos1)  Wed Dec  9 10:50:59 EST 2026
+Dec 21 20:52:11 mythos1 kernel: [drm] [nvidia-drm] [GPU ID 0x00000100] Loading driver
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:11 mythos1 kernel: nvidia-modeset: WARNING: GPU:0: Unable to read EDID for display device DP-4
+Dec 21 20:52:11 mythos1 kernel: [drm] Initialized nvidia-drm 0.0.0 for 0000:01:00.0 on minor 1
+Dec 21 20:52:11 mythos1 kernel: nvidia 0000:01:00.0: [drm] Cannot find any crtc or sizes
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.704:133): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.704:135): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidiactl" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:138): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:140): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 20:52:28 mythos1 kernel: audit: type=1400 audit(1797904348.784:141): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 22:18:55 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 21 22:28:55 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 21 22:28:55 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 21 22:28:55 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 21 22:28:56 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 21 22:28:56 mythos1 kernel: PM: suspend exit
+Dec 21 22:28:56 mythos1 kernel: audit: type=1400 audit(1797910136.451:199): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 21 22:28:56 mythos1 kernel: audit: type=1400 audit(1797910136.451:201): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 22:28:56 mythos1 kernel: audit: type=1400 audit(1797910136.471:202): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 21 22:34:17 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 22 00:21:08 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 22 00:21:08 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 22 00:21:08 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 22 00:21:09 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 22 00:21:09 mythos1 kernel: PM: suspend exit
+Dec 22 00:21:09 mythos1 kernel: audit: type=1400 audit(1797916869.436:203): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 22 00:21:09 mythos1 kernel: audit: type=1400 audit(1797916869.436:205): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 00:21:09 mythos1 kernel: audit: type=1400 audit(1797916869.456:206): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 00:23:11 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 22 02:32:19 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 22 02:32:19 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 22 02:32:19 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 22 02:32:20 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 22 02:32:20 mythos1 kernel: PM: suspend exit
+Dec 22 02:32:20 mythos1 kernel: audit: type=1400 audit(1797924740.464:209): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 22 02:32:20 mythos1 kernel: audit: type=1400 audit(1797924740.464:211): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 02:32:20 mythos1 kernel: audit: type=1400 audit(1797924740.484:212): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 02:49:00 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 22 08:33:40 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 22 08:33:40 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 22 08:33:40 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 22 08:33:41 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 22 08:33:41 mythos1 kernel: PM: suspend exit
+Dec 22 08:33:41 mythos1 kernel: audit: type=1400 audit(1797946421.528:213): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 22 08:33:41 mythos1 kernel: audit: type=1400 audit(1797946421.528:215): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 08:33:41 mythos1 kernel: audit: type=1400 audit(1797946421.544:216): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 08:34:07 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 22 12:50:34 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 22 12:50:34 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 22 12:50:34 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 22 12:50:35 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 22 12:50:35 mythos1 kernel: PM: suspend exit
+Dec 22 12:50:35 mythos1 kernel: audit: type=1400 audit(1797961835.500:217): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 22 12:50:35 mythos1 kernel: audit: type=1400 audit(1797961835.500:219): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 12:50:35 mythos1 kernel: audit: type=1400 audit(1797961835.512:220): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 13:06:28 mythos1 kernel: PM: suspend entry (s2idle)
+Dec 22 13:17:28 mythos1 kernel: printk: Suspending console(s) (use no_console_suspend to debug)
+Dec 22 13:17:28 mythos1 kernel: ACPI: EC: interrupt blocked
+Dec 22 13:17:28 mythos1 kernel: ACPI: EC: interrupt unblocked
+Dec 22 13:17:29 mythos1 kernel: nvidia-modeset: nvidia-modeset: ACPI reported no NVIDIA native backlight available; attempting to use ACPI backlight.
+Dec 22 13:17:29 mythos1 kernel: PM: suspend exit
+Dec 22 13:17:29 mythos1 kernel: audit: type=1400 audit(1797963449.436:221): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/proc/driver/nvidia/params" pid=3412 comm="Xorg" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Dec 22 13:17:29 mythos1 kernel: audit: type=1400 audit(1797963449.436:223): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia-modeset" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+Dec 22 13:17:29 mythos1 kernel: audit: type=1400 audit(1797963449.460:224): apparmor="ALLOWED" operation="open" class="file" profile="Xorg" name="/dev/nvidia0" pid=3412 comm="Xorg" requested_mask="wr" denied_mask="wr" fsuid=1000 ouid=0
+
+===== NVIDIA GPU STATUS =====
+Tue Dec 22 13:19:32 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.10              KMD Version: 620.70.10     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4060 ...    On  |   00000000:01:00.0 Off |                  N/A |
+| N/A   40C    P0            590W /   91W |      11MiB /   8188MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            3412      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+
+===== GPU PCI AND POWER STATUS =====
+Runtime power control: auto
+Runtime power status: active
+ NORMAL [13:19:32] jimmydev@mythos1:~/projects (master*)$ 
