@@ -7637,3 +7637,161 @@ grep: /var/log/Xorg.0.log: No such file or directory
 ===== PRIME MODE =====
 prime-select is not installed
  NORMAL [21:57:00] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:57:00] jimmydev@mythos1:~ (master*)$ printf '\n===== SESSION DETAILS =====\n'
+loginctl show-session 3 -p Type -p Name -p State -p Display -p Desktop -p TTY
+
+printf '\n===== XORG LOG LOCATIONS =====\n'
+find /var/log /home/jimmydev/.local/share/xorg /var/lib/gdm3 \
+    -maxdepth 4 -type f \( -name 'Xorg*.log' -o -name 'Xorg*.log.old' \) \
+    -print 2>/dev/null
+
+printf '\n===== XORG JOURNAL RECORDS: CURRENT BOOT =====\n'
+sudo journalctl -b --no-pager _COMM=Xorg | grep -Ei 'NVIDIA|modeset|provider|PRIME|glamor|GPU screen|OutputClass' | tail -n 100
+
+printf '\n===== SYSTEM-WIDE XORG CONFIGURATION =====\n'
+find /usr/share/X11/xorg.conf.d -maxdepth 1 -type f -print 2>/dev/null
+
+printf '\n===== NVIDIA OUTPUTCLASS RULES =====\n'
+grep -RniE 'NVIDIA|OutputClass|PrimaryGPU|AllowNVIDIAGPUScreens' \
+    /usr/share/X11/xorg.conf.d /etc/X11 2>/dev/null
+
+===== SESSION DETAILS =====
+Name=jimmydev
+TTY=tty2
+Display=
+Desktop=
+Type=x11
+State=active
+
+===== XORG LOG LOCATIONS =====
+/home/jimmydev/.local/share/xorg/Xorg.0.log
+/home/jimmydev/.local/share/xorg/Xorg.0.log.old
+
+===== XORG JOURNAL RECORDS: CURRENT BOOT =====
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: 2670.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: disconnected
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: Internal TMDS
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: 165.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: disconnected
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: Internal DisplayPort
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: 2670.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: disconnected
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: Internal TMDS
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: 165.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: disconnected
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: Internal TMDS
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: 165.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: disconnected
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: Internal DisplayPort
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: 2670.0 MHz maximum pixel clock
+Dec 21 20:52:30 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): EDID vendor "CMN", prod id 5654
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using hsync ranges from config file
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using vrefresh ranges from config file
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Printing DDC gathered Modelines:
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): EDID vendor "CMN", prod id 5654
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using hsync ranges from config file
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using vrefresh ranges from config file
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Printing DDC gathered Modelines:
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: disconnected
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: Internal DisplayPort
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:54 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: Internal DisplayPort
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: Internal DisplayPort
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): EDID vendor "CMN", prod id 5654
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using hsync ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using vrefresh ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Printing DDC gathered Modelines:
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): EDID vendor "CMN", prod id 5654
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using hsync ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using vrefresh ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Printing DDC gathered Modelines:
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): EDID vendor "CMN", prod id 5654
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using hsync ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Using vrefresh ranges from config file
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Printing DDC gathered Modelines:
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 1299 -hsync -vsync (214.3 kHz eP)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (II) modeset(0): Modeline "1920x1200"x0.0  445.82  1920 1968 2000 2080  1200 1210 1216 3572 -hsync -vsync (214.3 kHz e)
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: Internal DisplayPort
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-0: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-1: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: Internal DisplayPort
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-2: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-3: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: Internal TMDS
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-4: 165.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: disconnected
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: Internal DisplayPort
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0): DFP-5: 2670.0 MHz maximum pixel clock
+Dec 21 21:55:56 mythos1 /usr/libexec/gdm-x-session[3412]: (--) NVIDIA(GPU-0):
+
+===== SYSTEM-WIDE XORG CONFIGURATION =====
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf
+/usr/share/X11/xorg.conf.d/10-quirks.conf
+/usr/share/X11/xorg.conf.d/70-wacom.conf
+/usr/share/X11/xorg.conf.d/10-amdgpu.conf
+/usr/share/X11/xorg.conf.d/40-libinput.conf
+/usr/share/X11/xorg.conf.d/10-radeon.conf
+
+===== NVIDIA OUTPUTCLASS RULES =====
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:2:# automatically load the nvidia X driver when it detects a device driven by the
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:3:# nvidia-drm.ko kernel module.  Please note that this only works on Linux kernels
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:4:# version 3.9 or higher with CONFIG_DRM enabled, and only if the nvidia-drm.ko
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:7:Section "OutputClass"
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:8:    Identifier     "nvidia"
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:9:    MatchDriver    "nvidia-drm"
+/usr/share/X11/xorg.conf.d/nvidia-drm-outputclass.conf:10:    Driver         "nvidia"
+/usr/share/X11/xorg.conf.d/10-quirks.conf:43:Section "OutputClass"
+/usr/share/X11/xorg.conf.d/10-quirks.conf:47:        Option "PrimaryGPU" "true"
+/usr/share/X11/xorg.conf.d/10-quirks.conf:53:Section "OutputClass"
+/usr/share/X11/xorg.conf.d/10-quirks.conf:57:        Option "PrimaryGPU" "true"
+/usr/share/X11/xorg.conf.d/10-amdgpu.conf:1:Section "OutputClass"
+/usr/share/X11/xorg.conf.d/10-radeon.conf:1:Section "OutputClass"
+ NORMAL [21:57:59] jimmydev@mythos1:~ (master*)$
