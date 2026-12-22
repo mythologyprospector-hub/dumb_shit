@@ -7458,3 +7458,54 @@ Dec 21 20:52:20 mythos1 /usr/libexec/gdm-wayland-session[2206]: dbus-daemon[2206
 
 ===== CURRENT BOOT: KERNEL OOPS CHECK =====
  NORMAL [21:53:07] ✗1 jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:53:07] ✗1 jimmydev@mythos1:~ (master*)$ printf '\n===== GRAPHICAL SESSION TYPE =====\n'
+loginctl show-session "$XDG_SESSION_ID" -p Type -p Name -p State
+
+printf '\n===== DISPLAY CONNECTORS AND STATUS =====\n'
+for p in /sys/class/drm/card*-*/status; do
+    [ -f "$p" ] || continue
+    printf '\n%s: ' "$p"
+    cat "$p"
+    printf 'GPU device: '
+    readlink -f "$(dirname "$p")/device"
+done
+
+printf '\n===== GPU PCI DEVICES =====\n'
+lspci -nnk | grep -A 4 -Ei 'VGA compatible controller|3D controller|Display controller'
+
+===== GRAPHICAL SESSION TYPE =====
+Failed to get path for session '': Caller does not belong to any known session.
+
+===== DISPLAY CONNECTORS AND STATUS =====
+
+/sys/class/drm/card0-eDP-1/status: connected
+GPU device: /sys/devices/pci0000:00/0000:00:02.0/drm/card0
+
+/sys/class/drm/card1-DP-1/status: disconnected
+GPU device: /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/drm/card1
+
+/sys/class/drm/card1-DP-2/status: disconnected
+GPU device: /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/drm/card1
+
+/sys/class/drm/card1-eDP-2/status: disconnected
+GPU device: /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/drm/card1
+
+/sys/class/drm/card1-HDMI-A-1/status: disconnected
+GPU device: /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/drm/card1
+
+===== GPU PCI DEVICES =====
+0000:00:02.0 VGA compatible controller [0300]: Intel Corporation Raptor Lake-S UHD Graphics [8086:a788] (rev 04)
+	Subsystem: Acer Incorporated [ALI] Device [1025:1731]
+	Kernel driver in use: i915
+	Kernel modules: i915, xe
+0000:00:04.0 Signal processing controller [1180]: Intel Corporation Raptor Lake Dynamic Platform and Thermal Framework Processor Participant [8086:a71d] (rev 01)
+--
+0000:01:00.0 VGA compatible controller [0300]: NVIDIA Corporation AD107M [GeForce RTX 4060 Max-Q / Mobile] [10de:28e0] (rev a1)
+	Subsystem: Acer Incorporated [ALI] Device [1025:1731]
+	Kernel driver in use: nvidia
+	Kernel modules: nouveau, nvidia_drm, nvidia
+0000:01:00.1 Audio device [0403]: NVIDIA Corporation AD107 High Definition Audio Controller [10de:22be] (rev a1)
+ NORMAL [21:54:36] jimmydev@mythos1:~ (master*)$
