@@ -8735,3 +8735,85 @@ nvidia-smi --query-gpu=name,driver_version,pstate,power.draw,temperature.gpu --f
 name, driver_version, pstate, power.draw [W], temperature.gpu
 NVIDIA GeForce RTX 4060 Laptop GPU, 620.70.10, P0, 590.01 W, 41.22
  NORMAL [22:09:33] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [22:09:33] jimmydev@mythos1:~ (master*)$ cd ~/projects || exit 1
+
+printf '\n===== PROJECT DIRECTORIES =====\n'
+find . -mindepth 1 -maxdepth 2 -type d -name .git -print
+
+printf '\n===== GIT STATUS =====\n'
+for repo in */; do
+    if [ -d "$repo/.git" ]; then
+        printf '\n--- %s ---\n' "$repo"
+        git -C "$repo" status --short --branch
+    fi
+done
+
+printf '\n===== WORLD-SEED-SEE LAUNCHER =====\n'
+command -v world-seed-see || true
+ls -l ~/.local/bin/world-seed-see 2>/dev/null || true
+
+===== PROJECT DIRECTORIES =====
+./world/.git
+./organs/.git
+./world-seed-terminal-see-test/.git
+./miracle-depot/.git
+./world-seed/.git
+./akasha/.git
+./knowledge-index-acceptance/.git
+./dumb_shit/.git
+./operations-center/.git
+
+===== GIT STATUS =====
+
+--- akasha/ ---
+## experiment/crossref-preservation-001
+?? .gitignore
+?? experiments/
+
+--- dumb_shit/ ---
+## main...origin/main
+
+--- knowledge-index-acceptance/ ---
+## main...origin/main
+
+--- miracle-depot/ ---
+## incoming/side-projects-20261128...origin/incoming/side-projects-20261128
+
+--- operations-center/ ---
+## codex/milestone-11-terminal-failure-recovery
+ M docs/REPOSITORY_PLAN.md
+ M docs/TERMINAL_SESSION_CONTRACT.md
+ M src/operations_center/store.py
+ M src/operations_center/terminal.py
+ M src/operations_center/terminal_transcript.py
+ M tests/test_terminal.py
+?? .python-version
+?? docs/decisions/0004-terminal-outcome-contract-v2.md
+?? pyproject.toml
+?? src/operations_center/__pycache__/
+?? src/operations_center/terminal_outcomes.py
+?? tests/__pycache__/
+?? uv.lock
+
+--- organs/ ---
+## main...origin/main
+
+--- world/ ---
+## main...origin/main
+
+--- world-seed/ ---
+## feat/terminal-continuity-window-mainline-20261102...origin/feat/terminal-continuity-window-mainline-20261102 [ahead 13, behind 27]
+ M tests/test_prepare_interactive_handoff.py
+?? scripts/__pycache__/
+?? tests/__pycache__/
+
+--- world-seed-terminal-see-test/ ---
+## main...origin/main
+
+===== WORLD-SEED-SEE LAUNCHER =====
+/home/jimmydev/.local/bin/world-seed-see
+-rwx--x--x 1 jimmydev jimmydev 100 Oct 24 13:54 /home/jimmydev/.local/bin/world-seed-see
+ NORMAL [22:11:27] jimmydev@mythos1:~/projects (master*)$
