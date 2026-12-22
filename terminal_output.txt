@@ -7604,3 +7604,36 @@ DISPLAY=:0
 XDG_SESSION_TYPE=x11
 XDG_SESSION_ID=
  NORMAL [21:55:56] jimmydev@mythos1:~ (master*)$
+
+
+
+ NORMAL [21:55:56] jimmydev@mythos1:~ (master*)$ printf '\n===== XORG NVIDIA / PRIME INITIALIZATION =====\n'
+grep -Ei 'NVIDIA|modeset|provider|PRIME|glamor|GPU screen|OutputClass' /var/log/Xorg.0.log | tail -n 120
+
+printf '\n===== NVIDIA XORG CONFIGURATION FILES =====\n'
+find /etc/X11 -maxdepth 3 -type f \( -iname '*nvidia*' -o -iname '*prime*' -o -name 'xorg.conf' \) -print
+
+printf '\n===== NVIDIA CONFIGURATION CONTENTS =====\n'
+for f in /etc/X11/xorg.conf /etc/X11/xorg.conf.d/*nvidia* /etc/X11/xorg.conf.d/*prime*; do
+    [ -f "$f" ] || continue
+    printf '\n--- %s ---\n' "$f"
+    sed -n '1,200p' "$f"
+done
+
+printf '\n===== PRIME MODE =====\n'
+if command -v prime-select >/dev/null 2>&1; then
+    prime-select query
+else
+    echo 'prime-select is not installed'
+fi
+
+===== XORG NVIDIA / PRIME INITIALIZATION =====
+grep: /var/log/Xorg.0.log: No such file or directory
+
+===== NVIDIA XORG CONFIGURATION FILES =====
+
+===== NVIDIA CONFIGURATION CONTENTS =====
+
+===== PRIME MODE =====
+prime-select is not installed
+ NORMAL [21:57:00] jimmydev@mythos1:~ (master*)$
