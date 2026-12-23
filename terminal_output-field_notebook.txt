@@ -1,3 +1,294 @@
+ NORMAL [09:33:03] jimmydev@mythos1:~/projects$ cd ~/projects && {
+    echo "========== FIELD NOTES INDEX HISTORY =========="
+    rg -n -i -C 5 \
+        'field-notes-index-trial-20261026|contentless FTS5|FTS5 TEST PASSED|STORED BODY|Created project:' \
+        miracle-depot \
+        --glob '*.txt' \
+        --glob 'terminal_*' 2>/dev/null
+
+    echo
+    echo "========== RELATED SOURCE FILES =========="
+    find "$HOME/projects" -type f \
+        \( -iname '*index*.py' -o -iname '*notes*.py' -o -iname '*search*.py' \) \
+        -not -path '*/.git/*' \
+        -not -path '*/__pycache__/*' \
+        -printf '%TY-%Tm-%Td %TH:%TM  %p\n' | sort
+}
+========== FIELD NOTES INDEX HISTORY ==========
+miracle-depot/terminal-live/world-seed-see-20261031T221024Z-78f01a2d.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:10:24+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== PYTHON AND SQLITE =====\n" && python3 -c "import sys,sqlite3; print(\"Python:\",sys.version.split()[0]); print(\"SQLite:\",sqlite3.sqlite_version); c=sqlite3.connect(\":memory:\"); c.execute(\"CREATE VIRTUAL TABLE test USING fts5(content)\"); print(\"SQLite FTS5: available\")" && printf "\n===== SEARCH UTILITIES =====\n" && for x in rg grep find sqlite3 git; do if command -v "$x" >/dev/null 2>&1; then printf "%s: %s\n" "$x" "$(command -v "$x")"; else printf "%s: not installed\n" "$x"; fi; done && printf "\n===== OPERATING SYSTEM =====\n" && cat /etc/os-release | head -6 && printf "\n===== FILE PERMISSIONS =====\n" && umask
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:10:24
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+miracle-depot/terminal-handoffs/terminal_11-2-2026
+202-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && python3 scripts/terminal_session.py --shell /bin/bash'
+203-	 printf 'WORLD SEED INTERACTIVE PTY ACCEPTANCE PASSED\n'; exit
+204-	 cd ~/projects/world-seed && python3 scripts/terminal_session.py --shell /bin/bash
+205-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && session=$(python3 -c '\''import json,pathlib; root=pathlib.Path.home()/".local/state/world-seed-terminal-journal/interactive"; rows=[json.loads(line) for p in root.glob("*.jsonl") for line in p.read_text().splitlines() if line.strip()]; starts=[r for r in rows if r.get("event")=="session_started"]; print(max(starts,key=lambda r:r.get("recorded_at",""))["session_id"])'\'') && echo "SESSION: $session" && python3 scripts/prepare_interactive_handoff.py --session "$session" && report=$(find ~/.local/state/world-seed-terminal-journal/outbox -maxdepth 1 -type f -name "interactive-handoff-$session.json" -print -quit) && test -n "$report" && cat "$report"'
+206-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && python3 scripts/terminal_handoff.py publish --report "$HOME/.local/state/world-seed-terminal-journal/outbox/interactive-handoff-a2a3147e-ec5a-4d3d-a24e-cba3deaa5597.json" --confirm-publish'
+207:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== FILE INVENTORY =====\n" && find . -maxdepth 3 -type f -not -path "./.git/*" -printf "%P\n" | sort && printf "\n===== GIT STATUS =====\n" && git status --short --branch && printf "\n===== PROJECT INSTRUCTIONS =====\n" && for f in MISSION.md AGENTS.md README.md pyproject.toml; do if test -f "$f"; then printf "\n===== %s =====\n" "$f"; sed -n "1,180p" "$f"; fi; done'
+208:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && for f in MISSION.md AGENTS.md CONSTITUTION.md README.md world-seed-manifest.json; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== REPOSITORY CHECK ==========\n"; if git rev-parse --show-toplevel 2>/dev/null; then git status --short --branch; else echo "No Git repository initialized in this project."; fi'
+209:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && for f in HUMAN.md DOCS.md MACHINE.md ORGANS.md LICENSE; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== DIRECTORY DETAILS ==========\n"; ls -la'
+210:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== PYTHON AND SQLITE =====\n" && python3 -c "import sys,sqlite3; print(\"Python:\",sys.version.split()[0]); print(\"SQLite:\",sqlite3.sqlite_version); c=sqlite3.connect(\":memory:\"); c.execute(\"CREATE VIRTUAL TABLE test USING fts5(content)\"); print(\"SQLite FTS5: available\")" && printf "\n===== SEARCH UTILITIES =====\n" && for x in rg grep find sqlite3 git; do if command -v "$x" >/dev/null 2>&1; then printf "%s: %s\n" "$x" "$(command -v "$x")"; else printf "%s: not installed\n" "$x"; fi; done && printf "\n===== OPERATING SYSTEM =====\n" && cat /etc/os-release | head -6 && printf "\n===== FILE PERMISSIONS =====\n" && umask'
+211:	 world-seed-see -- python3 -c 'import sqlite3; c=sqlite3.connect(":memory:"); c.execute("CREATE VIRTUAL TABLE docs USING fts5(body, content=\"\", contentless_delete=1)"); c.execute("INSERT INTO docs(rowid,body) VALUES(1,?)",("private note about astronomy",)); print("MATCH:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("STORED BODY:",c.execute("SELECT body FROM docs WHERE rowid=1").fetchone()); c.execute("DELETE FROM docs WHERE rowid=1"); print("AFTER DELETE:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("CONTENTLESS FTS5 TEST PASSED")'
+212:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && python3 -c '\''import base64;exec(base64.b64decode("''' + b64 + '''"))'\'' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch'
+213:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && python3 -c '\''import base64;exec(base64.b64decode("' + b64 + '"))'\'' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch'
+214-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== BRANCH AND STATUS =====\n" && git status --short --branch && printf "\n===== DIFF CHECK =====\n" && git diff --check && printf "\n===== CHANGE SUMMARY =====\n" && git diff --stat && printf "\n===== ALL UNTRACKED FILES =====\n" && git status --short --untracked-files=all'
+215-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== RECENT COMMITS =====\n" && git log -6 --oneline --decorate && printf "\n===== GOVERNING INSTRUCTIONS =====\n" && sed -n "1,220p" AGENTS.md && printf "\n===== PROJECT MISSION =====\n" && sed -n "1,180p" MISSION.md'
+216-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== WORKTREE =====\n" && git status -sb && printf "\n===== RECENT COMMITS =====\n" && git log -4 --oneline --decorate && printf "\n===== BRANCH TRACKING =====\n" && git branch -vv'
+217-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && git pull --ff-only && git status -sb'
+218-	 world-seed-see -- bash -lc 'find ~/projects -maxdepth 3 -name world-seed-manifest.json -print'
+--
+726-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && python3 scripts/terminal_session.py --shell /bin/bash'
+727-	 printf 'WORLD SEED INTERACTIVE PTY ACCEPTANCE PASSED\n'; exit
+728-	 cd ~/projects/world-seed && python3 scripts/terminal_session.py --shell /bin/bash
+729-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && session=$(python3 -c '\''import json,pathlib; root=pathlib.Path.home()/".local/state/world-seed-terminal-journal/interactive"; rows=[json.loads(line) for p in root.glob("*.jsonl") for line in p.read_text().splitlines() if line.strip()]; starts=[r for r in rows if r.get("event")=="session_started"]; print(max(starts,key=lambda r:r.get("recorded_at",""))["session_id"])'\'') && echo "SESSION: $session" && python3 scripts/prepare_interactive_handoff.py --session "$session" && report=$(find ~/.local/state/world-seed-terminal-journal/outbox -maxdepth 1 -type f -name "interactive-handoff-$session.json" -print -quit) && test -n "$report" && cat "$report"'
+730-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && python3 scripts/terminal_handoff.py publish --report "$HOME/.local/state/world-seed-terminal-journal/outbox/interactive-handoff-a2a3147e-ec5a-4d3d-a24e-cba3deaa5597.json" --confirm-publish'
+731:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== FILE INVENTORY =====\n" && find . -maxdepth 3 -type f -not -path "./.git/*" -printf "%P\n" | sort && printf "\n===== GIT STATUS =====\n" && git status --short --branch && printf "\n===== PROJECT INSTRUCTIONS =====\n" && for f in MISSION.md AGENTS.md README.md pyproject.toml; do if test -f "$f"; then printf "\n===== %s =====\n" "$f"; sed -n "1,180p" "$f"; fi; done'
+732:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && for f in MISSION.md AGENTS.md CONSTITUTION.md README.md world-seed-manifest.json; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== REPOSITORY CHECK ==========\n"; if git rev-parse --show-toplevel 2>/dev/null; then git status --short --branch; else echo "No Git repository initialized in this project."; fi'
+733:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && for f in HUMAN.md DOCS.md MACHINE.md ORGANS.md LICENSE; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== DIRECTORY DETAILS ==========\n"; ls -la'
+734:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== PYTHON AND SQLITE =====\n" && python3 -c "import sys,sqlite3; print(\"Python:\",sys.version.split()[0]); print(\"SQLite:\",sqlite3.sqlite_version); c=sqlite3.connect(\":memory:\"); c.execute(\"CREATE VIRTUAL TABLE test USING fts5(content)\"); print(\"SQLite FTS5: available\")" && printf "\n===== SEARCH UTILITIES =====\n" && for x in rg grep find sqlite3 git; do if command -v "$x" >/dev/null 2>&1; then printf "%s: %s\n" "$x" "$(command -v "$x")"; else printf "%s: not installed\n" "$x"; fi; done && printf "\n===== OPERATING SYSTEM =====\n" && cat /etc/os-release | head -6 && printf "\n===== FILE PERMISSIONS =====\n" && umask'
+735:	 world-seed-see -- python3 -c 'import sqlite3; c=sqlite3.connect(":memory:"); c.execute("CREATE VIRTUAL TABLE docs USING fts5(body, content=\"\", contentless_delete=1)"); c.execute("INSERT INTO docs(rowid,body) VALUES(1,?)",("private note about astronomy",)); print("MATCH:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("STORED BODY:",c.execute("SELECT body FROM docs WHERE rowid=1").fetchone()); c.execute("DELETE FROM docs WHERE rowid=1"); print("AFTER DELETE:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("CONTENTLESS FTS5 TEST PASSED")'
+736:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && python3 -c '\''import base64;exec(base64.b64decode("''' + b64 + '''"))'\'' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch'
+737:	 world-seed-see -- bash -lc 'cd ~/projects/field-notes-index-trial-20261026 && python3 -c '\''import base64;exec(base64.b64decode("' + b64 + '"))'\'' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch'
+738-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== BRANCH AND STATUS =====\n" && git status --short --branch && printf "\n===== DIFF CHECK =====\n" && git diff --check && printf "\n===== CHANGE SUMMARY =====\n" && git diff --stat && printf "\n===== ALL UNTRACKED FILES =====\n" && git status --short --untracked-files=all'
+739-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== RECENT COMMITS =====\n" && git log -6 --oneline --decorate && printf "\n===== GOVERNING INSTRUCTIONS =====\n" && sed -n "1,220p" AGENTS.md && printf "\n===== PROJECT MISSION =====\n" && sed -n "1,180p" MISSION.md'
+740-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && printf "\n===== WORKTREE =====\n" && git status -sb && printf "\n===== RECENT COMMITS =====\n" && git log -4 --oneline --decorate && printf "\n===== BRANCH TRACKING =====\n" && git branch -vv'
+741-	 world-seed-see -- bash -lc 'cd ~/projects/world-seed && git pull --ff-only && git status -sb'
+742-	 world-seed-see -- bash -lc 'find ~/projects -maxdepth 3 -name world-seed-manifest.json -print'
+
+miracle-depot/terminal-live/world-seed-see-20261024T143658Z-c9719ebf.txt
+54-Pull failed; continuing against the tested local branch.
+55-
+56-Trial destination: /home/jimmydev/projects/world-seed-factory-trial-20261024T143701Z
+57-
+58---- Generate fresh disposable project ---
+59:Created project: /home/jimmydev/projects/world-seed-factory-trial-20261024T143701Z
+60-Template manifest: /home/jimmydev/projects/world-seed-factory-trial-20261024T143701Z/world-seed-manifest.json
+61-No GitHub repository, remote, credential, or external service was created or modified.
+62-
+63---- Generated provenance manifest ---
+64-{
+
+miracle-depot/terminal-live/world-seed-see-20261031T222802Z-48494f5b.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:28:02+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && python3 -c 'import base64;exec(base64.b64decode(" + b64 + "))' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:28:02
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+miracle-depot/terminal-live/world-seed-see-20261026T173837Z-cf9dc6bb.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-26T17:38:37+00:00
+3:Command: python scripts/create_project.py --name field-notes-index --mission Make a local folder of plain-text notes searchable without uploading their contents. --destination /home/jimmydev/projects/field-notes-index-trial-20261026
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 13:38:37
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+--
+13-User/host: jimmydev@mythos1
+14-Working directory: /home/jimmydev/projects/world-seed
+15-Git branch: main
+16-Git working tree: dirty
+17------ output -----
+18:Created project: /home/jimmydev/projects/field-notes-index-trial-20261026
+19:Template manifest: /home/jimmydev/projects/field-notes-index-trial-20261026/world-seed-manifest.json
+20-No GitHub repository, remote, credential, or external service was created or modified.
+21-
+22------ status -----
+23-Snapshot (UTC): 2026-10-26T17:38:41+00:00
+24-Process state: finished
+
+miracle-depot/terminal-live/world-seed-see-20261024T005526Z-c1e90bc6.txt
+13-User/host: jimmydev@mythos1
+14-Working directory: /home/jimmydev/projects/.worktrees/world-seed-terminal-prompt-context
+15-Git branch: feat/terminal-prompt-context
+16-Git working tree: dirty
+17------ output -----
+18:Created project: /home/jimmydev/projects/world-seed-field-notebook-20261024
+19-Template manifest: /home/jimmydev/projects/world-seed-field-notebook-20261024/world-seed-manifest.json
+20-No GitHub repository, remote, credential, or external service was created or modified.
+21-
+22------ status -----
+23-Snapshot (UTC): 2026-10-24T00:55:29+00:00
+
+miracle-depot/terminal-live/world-seed-see-20261031T221141Z-cb1b80fd.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:11:41+00:00
+3:Command: python3 -c import sqlite3; c=sqlite3.connect(":memory:"); c.execute("CREATE VIRTUAL TABLE docs USING fts5(body, content=\"\", contentless_delete=1)"); c.execute("INSERT INTO docs(rowid,body) VALUES(1,?)",("private note about astronomy",)); print("MATCH:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("STORED BODY:",c.execute("SELECT body FROM docs WHERE rowid=1").fetchone()); c.execute("DELETE FROM docs WHERE rowid=1"); print("AFTER DELETE:",c.execute("SELECT rowid FROM docs WHERE docs MATCH ?",("astronomy",)).fetchall()); print("CONTENTLESS FTS5 TEST PASSED")
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:11:41
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+--
+14-Working directory: /home/jimmydev/projects/world-seed
+15-Git branch: main
+16-Git working tree: dirty
+17------ output -----
+18-MATCH: [(1,)]
+19:STORED BODY: (None,)
+20-AFTER DELETE: []
+21:CONTENTLESS FTS5 TEST PASSED
+22-
+23------ status -----
+24-Snapshot (UTC): 2026-10-31T22:11:44+00:00
+25-Process state: finished
+26-Exit code: 0
+
+miracle-depot/terminal-live/world-seed-see-20261028T113624Z-26e32de8.txt
+219-+            args.copyright_year,
+220-+            args.copyright_holder,
+221-+        )
+222-     except (OSError, ProjectGenerationError) as exc:
+223-         parser.error(str(exc))
+224:     print(f"Created project: {created}")
+225-=== LIBRARY CHANGES ===
+226-diff --git a/scripts/project_library.py b/scripts/project_library.py
+227-index e423699..c52ead6 100644
+228---- a/scripts/project_library.py
+229-+++ b/scripts/project_library.py
+
+miracle-depot/terminal-live/world-seed-see-20261024T145912Z-272967e9.txt
+89-fatal: Not possible to fast-forward, aborting.
+90-Pull failed; preserving local work.
+91-Added prominent copy-and-paste rule to generated-project template.
+92-
+93---- Generate a fresh disposable project ---
+94:Created project: /home/jimmydev/projects/world-seed-copy-safety-check-20261024
+95-Template manifest: /home/jimmydev/projects/world-seed-copy-safety-check-20261024/world-seed-manifest.json
+96-No GitHub repository, remote, credential, or external service was created or modified.
+97-
+98---- Verify generated instructions contain the rule ---
+99-3:## CRITICAL: Terminal command copy-and-paste safety
+
+miracle-depot/terminal-live/world-seed-see-20261023T115519Z-9354559f.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-23T11:55:19+00:00
+3-Command: python3 scripts/create_project.py --name evidence-notebook --mission Create a local-first research notebook that records claims, sources, supporting evidence, and unresolved questions, and makes the support for each claim easy to inspect. --destination /home/jimmydev/projects/world-seed-fresh-proof
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ output -----
+6:Created project: /home/jimmydev/projects/world-seed-fresh-proof
+7-Template manifest: /home/jimmydev/projects/world-seed-fresh-proof/world-seed-manifest.json
+8-No GitHub repository, remote, credential, or external service was created or modified.
+9-
+10------ status -----
+11-Snapshot (UTC): 2026-10-23T11:55:20+00:00
+
+miracle-depot/terminal-live/world-seed-see-20261031T220122Z-e7c81b24.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:01:22+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && for f in MISSION.md AGENTS.md CONSTITUTION.md README.md world-seed-manifest.json; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== REPOSITORY CHECK ==========\n"; if git rev-parse --show-toplevel 2>/dev/null; then git status --short --branch; else echo "No Git repository initialized in this project."; fi
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:01:22
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+miracle-depot/terminal-live/world-seed-see-20261031T222636Z-0994ac09.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:26:36+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && python3 -c 'import base64;exec(base64.b64decode(" + b64 + "))' && git init -q && python3 -m unittest discover -s tests -v && printf "\n===== GIT STATUS =====\n" && git status --short --branch
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:26:36
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+miracle-depot/terminal-live/world-seed-see-20261101T051344Z-46d93541.txt
+15-Git branch: main
+16-Git working tree: dirty
+17------ output -----
+18-/home/jimmydev/projects/world-seed-copy-safety-check-20261024/world-seed-manifest.json
+19-/home/jimmydev/projects/world-seed-factory-trial-20261023/world-seed-manifest.json
+20:/home/jimmydev/projects/field-notes-index-trial-20261026/world-seed-manifest.json
+21-/home/jimmydev/projects/world-seed-acceptance-20261024/world-seed-manifest.json
+22-/home/jimmydev/projects/knowledge-index-acceptance/world-seed-manifest.json
+23-/home/jimmydev/projects/world-seed-field-notebook-20261024/world-seed-manifest.json
+24-/home/jimmydev/projects/world-seed-factory-trial-20261024T143701Z/world-seed-manifest.json
+25-/home/jimmydev/projects/world-seed-fresh-proof/world-seed-manifest.json
+
+miracle-depot/terminal-live/world-seed-see-20261023T215711Z-05d939a8.txt
+41-User/host: jimmydev@mythos1
+42-Working directory: /home/jimmydev/projects/.worktrees/world-seed-terminal-prompt-context
+43-Git branch: feat/terminal-prompt-context
+44-Git working tree: dirty
+45------ output -----
+46:Created project: /home/jimmydev/projects/world-seed-factory-trial-20261023
+47-Template manifest: /home/jimmydev/projects/world-seed-factory-trial-20261023/world-seed-manifest.json
+48-No GitHub repository, remote, credential, or external service was created or modified.
+49-
+50-===== GENERATED FILES =====
+51-AGENTS.md
+
+miracle-depot/terminal-live/world-seed-see-20261101T051425Z-a2c09f3c.txt
+21-?? scripts/__pycache__/
+22-?? tests/__pycache__/
+23-
+24-===== GENERATED PROJECT MANIFESTS =====
+25-
+26:--- /home/jimmydev/projects/field-notes-index-trial-20261026/world-seed-manifest.json ---
+27-{
+28-  "project_name": "field-notes-index",
+29-  "mission": "Make a local folder of plain-text notes searchable without uploading their contents.",
+30-  "template_version": "1.3.1",
+31-  "source_revision": "86ab11758031d2cde694da74681c1ed25ce747c0",
+
+miracle-depot/terminal-live/world-seed-see-20261024T184835Z-a8817f4f.txt
+13-User/host: jimmydev@mythos1
+14-Working directory: /home/jimmydev/projects/world-seed
+15-Git branch: main
+16-Git working tree: dirty
+17------ output -----
+18:Created project: /home/jimmydev/projects/world-seed-acceptance-20261024
+19-Template manifest: /home/jimmydev/projects/world-seed-acceptance-20261024/world-seed-manifest.json
+20-No GitHub repository, remote, credential, or external service was created or modified.
+21-
+22------ status -----
+23-Snapshot (UTC): 2026-10-24T18:48:38+00:00
+
+miracle-depot/terminal-live/world-seed-see-20261031T215906Z-cb83a323.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T21:59:06+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && printf "\n===== FILE INVENTORY =====\n" && find . -maxdepth 3 -type f -not -path "./.git/*" -printf "%P\n" | sort && printf "\n===== GIT STATUS =====\n" && git status --short --branch && printf "\n===== PROJECT INSTRUCTIONS =====\n" && for f in MISSION.md AGENTS.md README.md pyproject.toml; do if test -f "$f"; then printf "\n===== %s =====\n" "$f"; sed -n "1,180p" "$f"; fi; done
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 17:59:06
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+miracle-depot/terminal-live/world-seed-see-20261031T220221Z-0a711c5f.txt
+1-World Seed See — live terminal snapshot
+2-Started (UTC): 2026-10-31T22:02:21+00:00
+3:Command: bash -lc cd ~/projects/field-notes-index-trial-20261026 && for f in HUMAN.md DOCS.md MACHINE.md ORGANS.md LICENSE; do if test -f "$f"; then printf "\n========== %s ==========\n" "$f"; sed -n "1,220p" "$f"; fi; done; printf "\n========== DIRECTORY DETAILS ==========\n"; ls -la
+4-NOTE: output is heuristically redacted, not guaranteed secret-free.
+5------ shell context at wrapper start -----
+6-Prompt-like timestamp (local): 18:02:21
+7-User/host: jimmydev@mythos1
+8-Working directory: /home/jimmydev/projects/world-seed
+
+========== RELATED SOURCE FILES ==========
+2026-10-24 17:06  /home/jimmydev/projects/world-seed-acceptance-20261024/search_notes.py
+2026-10-24 17:21  /home/jimmydev/projects/world-seed-acceptance-20261024/tests/test_search_notes.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_internal/cli/index_command.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_internal/commands/index.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_internal/commands/search.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_internal/models/index.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_internal/models/search_scope.py
+2026-10-24 21:46  /home/jimmydev/projects/world-seed/.venv/lib/python3.13/site-packages/pip/_vendor/distlib/index.py
+ NORMAL [09:33:06] jimmydev@mythos1:~/projects$ 
+
+ 
+ 
  NORMAL [09:29:05] jimmydev@mythos1:~/projects$ cd ~/projects && {
     echo "========== EVIDENCE NOTEBOOK DESIGN =========="
     for f in \
