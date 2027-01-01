@@ -1,0 +1,615 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/**
+ * Akasha Oracle Contract - On-Chain Proof Validation
+ * Version 1.0 - "Truth on Chain"
+ * 
+ * A decentralized oracle for validating sensor observations and proofs.
+ * 
+ * Features:
+ * - Proof-of-Observation validation
+ * - Spacetime anchor verification
+ * - Staking & reputation system
+ * - Byzantine fault tolerance
+ * - Reward distribution
+ * - Dispute resolution
+ * 
+ * Economics:
+ * - Nodes stake tokens to participate
+ * - Valid proofs earn rewards
+ * - False proofs lose stake (slashing)
+ * - Reputation affects weight in consensus
+ */
+
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+
+contract AkashaOracle is Ownable, ReentrancyGuard {
+    using ECDSA for bytes32;
+
+    // ═══════════════════════════════════════════════════════════════
+    // STATE VARIABLES
+    // ═══════════════════════════════════════════════════════════════
+
+    // Oracle token (for staking and rewards)
+    IERC20 public immutable akashaToken;
+
+    // Minimum stake required to submit proofs
+    uint256 public minimumStake = 100 * 10**18; // 100 tokens
+
+    // Reward per valid proof
+    uint256 public proofReward = 1 * 10**18; // 1 token
+
+    // Consensus threshold (% of validators that must agree)
+    uint256 public consensusThreshold = 66; // 66%
+
+    // Dispute period (time to challenge a proof)
+    uint256 public disputePeriod = 1 hours;
+
+    // Slashing percentage for false proofs
+    uint256 public slashingPercentage = 10; // 10% of stake
+
+    // Proof types
+    enum ProofType {
+        OBSERVATION,
+        SPACETIME,
+        ENTROPY,
+        CONSENSUS,
+        ORACLE,
+        COMPUTATION
+    }
+
+    // Proof status
+    enum ProofStatus {
+        PENDING,
+        VALIDATED,
+        DISPUTED,
+        REJECTED,
+        SLASHED
+    }
+
+    // Node registration
+    struct Node {
+        address owner;
+        bytes32 deviceId; // Hash of device MAC/ID
+        uint256 stakedAmount;
+        uint256 reputation; // 0-1000
+        uint256 proofsSubmitted;
+        uint256 proofsValidated;
+        uint256 proofsRejected;
+        bool active;
+        uint256 registeredAt;
+    }
+
+    // Observation proof
+    struct ObservationProof {
+        bytes32 proofId;
+        address submitter;
+        ProofType proofType;
+        ProofStatus status;
+        
+        // Observation data
+        uint256 timestamp;
+        int256 temperature; // Fixed point (multiply by 100)
+        int8 rssi;
+        uint256 entropy; // Fixed point
+        
+        // Spacetime anchor
+        int256 latitude; // Microdegrees
+        int256 longitude;
+        uint256 altitude;
+        
+        // Cryptographic proof
+        bytes32 merkleRoot;
+        bytes32 previousProof;
+        bytes signature;
+        
+        // Validation
+        uint256 validatorCount;
+        uint256 agreeCount;
+        uint256 disagreeCount;
+        uint256 submittedAt;
+        uint256 finalizedAt;
+        
+        // Rewards
+        uint256 rewardAmount;
+        bool rewardClaimed;
+    }
+
+    // Validation vote
+    struct ValidationVote {
+        address validator;
+        bool agrees;
+        bytes32 reasoning; // Hash of reasoning
+        uint256 timestamp;
+    }
+
+    // Dispute
+    struct Dispute {
+        bytes32 proofId;
+        address challenger;
+        bytes32 reason;
+        uint256 stake;
+        bool resolved;
+        bool challengerWins;
+        uint256 createdAt;
+    }
+
+    // Storage
+    mapping(address => Node) public nodes;
+    mapping(bytes32 => ObservationProof) public proofs;
+    mapping(bytes32 => ValidationVote[]) public validations;
+    mapping(bytes32 => Dispute) public disputes;
+    
+    address[] public activeNodes;
+    bytes32[] public proofIds;
+    
+    uint256 public totalStaked;
+    uint256 public totalProofsSubmitted;
+    uint256 public totalProofsValidated;
+
+    // ═══════════════════════════════════════════════════════════════
+    // EVENTS
+    // ═══════════════════════════════════════════════════════════════
+
+    event NodeRegistered(address indexed node, bytes32 deviceId, uint256 stake);
+    event NodeUnregistered(address indexed node);
+    event StakeIncreased(address indexed node, uint256 amount);
+    event StakeDecreased(address indexed node, uint256 amount);
+    
+    event ProofSubmitted(bytes32 indexed proofId, address indexed submitter, ProofType proofType);
+    event ProofValidated(bytes32 indexed proofId, uint256 agreeCount, uint256 disagreeCount);
+    event ProofRejected(bytes32 indexed proofId, string reason);
+    event ProofDisputed(bytes32 indexed proofId, address indexed challenger);
+    
+    event ValidationVoteCast(bytes32 indexed proofId, address indexed validator, bool agrees);
+    event RewardClaimed(bytes32 indexed proofId, address indexed recipient, uint256 amount);
+    event NodeSlashed(address indexed node, uint256 amount, bytes32 proofId);
+
+    // ═══════════════════════════════════════════════════════════════
+    // MODIFIERS
+    // ═══════════════════════════════════════════════════════════════
+
+    modifier onlyActiveNode() {
+        require(nodes[msg.sender].active, "Not an active node");
+        require(nodes[msg.sender].stakedAmount >= minimumStake, "Insufficient stake");
+        _;
+    }
+
+    modifier validProof(bytes32 proofId) {
+        require(proofs[proofId].proofId != bytes32(0), "Proof does not exist");
+        _;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ═══════════════════════════════════════════════════════════════
+
+    constructor(address _akashaToken) Ownable(msg.sender) {
+        akashaToken = IERC20(_akashaToken);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // NODE MANAGEMENT
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * Register as a node in the oracle network
+     */
+    function registerNode(bytes32 deviceId, uint256 stakeAmount) external nonReentrant {
+        require(!nodes[msg.sender].active, "Already registered");
+        require(stakeAmount >= minimumStake, "Insufficient stake");
+        
+        // Transfer stake
+        require(
+            akashaToken.transferFrom(msg.sender, address(this), stakeAmount),
+            "Stake transfer failed"
+        );
+        
+        // Create node
+        nodes[msg.sender] = Node({
+            owner: msg.sender,
+            deviceId: deviceId,
+            stakedAmount: stakeAmount,
+            reputation: 500, // Start at 50%
+            proofsSubmitted: 0,
+            proofsValidated: 0,
+            proofsRejected: 0,
+            active: true,
+            registeredAt: block.timestamp
+        });
+        
+        activeNodes.push(msg.sender);
+        totalStaked += stakeAmount;
+        
+        emit NodeRegistered(msg.sender, deviceId, stakeAmount);
+    }
+
+    /**
+     * Increase stake
+     */
+    function increaseStake(uint256 amount) external onlyActiveNode nonReentrant {
+        require(
+            akashaToken.transferFrom(msg.sender, address(this), amount),
+            "Stake transfer failed"
+        );
+        
+        nodes[msg.sender].stakedAmount += amount;
+        totalStaked += amount;
+        
+        emit StakeIncreased(msg.sender, amount);
+    }
+
+    /**
+     * Unregister node and withdraw stake
+     */
+    function unregisterNode() external onlyActiveNode nonReentrant {
+        Node storage node = nodes[msg.sender];
+        
+        uint256 stakeToReturn = node.stakedAmount;
+        
+        // Deactivate
+        node.active = false;
+        node.stakedAmount = 0;
+        totalStaked -= stakeToReturn;
+        
+        // Remove from active list
+        for (uint256 i = 0; i < activeNodes.length; i++) {
+            if (activeNodes[i] == msg.sender) {
+                activeNodes[i] = activeNodes[activeNodes.length - 1];
+                activeNodes.pop();
+                break;
+            }
+        }
+        
+        // Return stake
+        require(
+            akashaToken.transfer(msg.sender, stakeToReturn),
+            "Stake return failed"
+        );
+        
+        emit NodeUnregistered(msg.sender);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // PROOF SUBMISSION
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * Submit observation proof
+     */
+    function submitProof(
+        ProofType proofType,
+        uint256 timestamp,
+        int256 temperature,
+        int8 rssi,
+        uint256 entropy,
+        int256 latitude,
+        int256 longitude,
+        uint256 altitude,
+        bytes32 merkleRoot,
+        bytes32 previousProof,
+        bytes memory signature
+    ) external onlyActiveNode returns (bytes32) {
+        // Generate proof ID
+        bytes32 proofId = keccak256(abi.encodePacked(
+            msg.sender,
+            timestamp,
+            block.timestamp,
+            totalProofsSubmitted
+        ));
+        
+        // Create proof
+        proofs[proofId] = ObservationProof({
+            proofId: proofId,
+            submitter: msg.sender,
+            proofType: proofType,
+            status: ProofStatus.PENDING,
+            timestamp: timestamp,
+            temperature: temperature,
+            rssi: rssi,
+            entropy: entropy,
+            latitude: latitude,
+            longitude: longitude,
+            altitude: altitude,
+            merkleRoot: merkleRoot,
+            previousProof: previousProof,
+            signature: signature,
+            validatorCount: 0,
+            agreeCount: 0,
+            disagreeCount: 0,
+            submittedAt: block.timestamp,
+            finalizedAt: 0,
+            rewardAmount: proofReward,
+            rewardClaimed: false
+        });
+        
+        proofIds.push(proofId);
+        totalProofsSubmitted++;
+        nodes[msg.sender].proofsSubmitted++;
+        
+        emit ProofSubmitted(proofId, msg.sender, proofType);
+        
+        return proofId;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // VALIDATION
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * Validate a proof (vote)
+     */
+    function validateProof(
+        bytes32 proofId,
+        bool agrees,
+        bytes32 reasoning
+    ) external onlyActiveNode validProof(proofId) {
+        ObservationProof storage proof = proofs[proofId];
+        
+        require(proof.status == ProofStatus.PENDING, "Proof not pending");
+        require(proof.submitter != msg.sender, "Cannot validate own proof");
+        
+        // Check if already voted
+        ValidationVote[] storage votes = validations[proofId];
+        for (uint256 i = 0; i < votes.length; i++) {
+            require(votes[i].validator != msg.sender, "Already voted");
+        }
+        
+        // Record vote
+        votes.push(ValidationVote({
+            validator: msg.sender,
+            agrees: agrees,
+            reasoning: reasoning,
+            timestamp: block.timestamp
+        }));
+        
+        proof.validatorCount++;
+        if (agrees) {
+            proof.agreeCount++;
+        } else {
+            proof.disagreeCount++;
+        }
+        
+        emit ValidationVoteCast(proofId, msg.sender, agrees);
+        
+        // Check if consensus reached
+        _checkConsensus(proofId);
+    }
+
+    /**
+     * Check if consensus reached and finalize proof
+     */
+    function _checkConsensus(bytes32 proofId) internal {
+        ObservationProof storage proof = proofs[proofId];
+        
+        // Need at least 3 validators
+        if (proof.validatorCount < 3) return;
+        
+        uint256 totalVotes = proof.agreeCount + proof.disagreeCount;
+        uint256 agreePercentage = (proof.agreeCount * 100) / totalVotes;
+        
+        if (agreePercentage >= consensusThreshold) {
+            // Proof validated!
+            proof.status = ProofStatus.VALIDATED;
+            proof.finalizedAt = block.timestamp;
+            
+            totalProofsValidated++;
+            nodes[proof.submitter].proofsValidated++;
+            
+            // Increase reputation
+            _updateReputation(proof.submitter, true);
+            
+            emit ProofValidated(proofId, proof.agreeCount, proof.disagreeCount);
+            
+        } else if (agreePercentage <= (100 - consensusThreshold)) {
+            // Proof rejected
+            proof.status = ProofStatus.REJECTED;
+            proof.finalizedAt = block.timestamp;
+            
+            nodes[proof.submitter].proofsRejected++;
+            
+            // Decrease reputation
+            _updateReputation(proof.submitter, false);
+            
+            emit ProofRejected(proofId, "Consensus rejected");
+        }
+    }
+
+    /**
+     * Update node reputation
+     */
+    function _updateReputation(address node, bool success) internal {
+        Node storage n = nodes[node];
+        
+        if (success) {
+            // Increase reputation (max 1000)
+            if (n.reputation < 1000) {
+                n.reputation += 10;
+                if (n.reputation > 1000) n.reputation = 1000;
+            }
+        } else {
+            // Decrease reputation (min 0)
+            if (n.reputation > 10) {
+                n.reputation -= 10;
+            } else {
+                n.reputation = 0;
+            }
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // DISPUTES
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * Challenge a validated proof
+     */
+    function disputeProof(bytes32 proofId, bytes32 reason) external onlyActiveNode validProof(proofId) {
+        ObservationProof storage proof = proofs[proofId];
+        
+        require(proof.status == ProofStatus.VALIDATED, "Proof not validated");
+        require(
+            block.timestamp <= proof.finalizedAt + disputePeriod,
+            "Dispute period expired"
+        );
+        require(disputes[proofId].proofId == bytes32(0), "Already disputed");
+        
+        // Challenger must stake
+        uint256 disputeStake = proofReward * 2;
+        require(
+            nodes[msg.sender].stakedAmount >= disputeStake,
+            "Insufficient stake for dispute"
+        );
+        
+        // Create dispute
+        disputes[proofId] = Dispute({
+            proofId: proofId,
+            challenger: msg.sender,
+            reason: reason,
+            stake: disputeStake,
+            resolved: false,
+            challengerWins: false,
+            createdAt: block.timestamp
+        });
+        
+        proof.status = ProofStatus.DISPUTED;
+        
+        emit ProofDisputed(proofId, msg.sender);
+    }
+
+    /**
+     * Resolve dispute (governance/admin function)
+     */
+    function resolveDispute(bytes32 proofId, bool challengerWins) external onlyOwner validProof(proofId) {
+        Dispute storage dispute = disputes[proofId];
+        ObservationProof storage proof = proofs[proofId];
+        
+        require(!dispute.resolved, "Already resolved");
+        require(proof.status == ProofStatus.DISPUTED, "Not disputed");
+        
+        dispute.resolved = true;
+        dispute.challengerWins = challengerWins;
+        
+        if (challengerWins) {
+            // Slash submitter
+            proof.status = ProofStatus.SLASHED;
+            _slashNode(proof.submitter, proofId);
+            
+            // Reward challenger
+            nodes[dispute.challenger].stakedAmount += dispute.stake;
+            
+        } else {
+            // Slash challenger
+            _slashNode(dispute.challenger, proofId);
+            
+            // Restore proof status
+            proof.status = ProofStatus.VALIDATED;
+        }
+    }
+
+    /**
+     * Slash node for false proof
+     */
+    function _slashNode(address node, bytes32 proofId) internal {
+        Node storage n = nodes[node];
+        
+        uint256 slashAmount = (n.stakedAmount * slashingPercentage) / 100;
+        
+        n.stakedAmount -= slashAmount;
+        totalStaked -= slashAmount;
+        
+        // Slash goes to treasury (this contract)
+        
+        emit NodeSlashed(node, slashAmount, proofId);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // REWARDS
+    // ═══════════════════════════════════════════════════════════════
+
+    /**
+     * Claim reward for validated proof
+     */
+    function claimReward(bytes32 proofId) external nonReentrant validProof(proofId) {
+        ObservationProof storage proof = proofs[proofId];
+        
+        require(proof.submitter == msg.sender, "Not proof owner");
+        require(proof.status == ProofStatus.VALIDATED, "Proof not validated");
+        require(!proof.rewardClaimed, "Reward already claimed");
+        require(
+            block.timestamp > proof.finalizedAt + disputePeriod,
+            "Dispute period not expired"
+        );
+        
+        proof.rewardClaimed = true;
+        
+        require(
+            akashaToken.transfer(msg.sender, proof.rewardAmount),
+            "Reward transfer failed"
+        );
+        
+        emit RewardClaimed(proofId, msg.sender, proof.rewardAmount);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // VIEWS
+    // ═══════════════════════════════════════════════════════════════
+
+    function getProof(bytes32 proofId) external view returns (ObservationProof memory) {
+        return proofs[proofId];
+    }
+
+    function getValidations(bytes32 proofId) external view returns (ValidationVote[] memory) {
+        return validations[proofId];
+    }
+
+    function getNode(address nodeAddress) external view returns (Node memory) {
+        return nodes[nodeAddress];
+    }
+
+    function getActiveNodeCount() external view returns (uint256) {
+        return activeNodes.length;
+    }
+
+    function getProofCount() external view returns (uint256) {
+        return proofIds.length;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // ADMIN
+    // ═══════════════════════════════════════════════════════════════
+
+    function setMinimumStake(uint256 _minimumStake) external onlyOwner {
+        minimumStake = _minimumStake;
+    }
+
+    function setProofReward(uint256 _proofReward) external onlyOwner {
+        proofReward = _proofReward;
+    }
+
+    function setConsensusThreshold(uint256 _threshold) external onlyOwner {
+        require(_threshold > 50 && _threshold <= 100, "Invalid threshold");
+        consensusThreshold = _threshold;
+    }
+
+    function setDisputePeriod(uint256 _period) external onlyOwner {
+        disputePeriod = _period;
+    }
+
+    function setSlashingPercentage(uint256 _percentage) external onlyOwner {
+        require(_percentage <= 50, "Slashing too high");
+        slashingPercentage = _percentage;
+    }
+
+    /**
+     * Emergency withdraw (admin only)
+     */
+    function emergencyWithdraw() external onlyOwner {
+        uint256 balance = akashaToken.balanceOf(address(this));
+        require(akashaToken.transfer(owner(), balance), "Withdraw failed");
+    }
+}

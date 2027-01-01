@@ -1,0 +1,168 @@
+# Akasha API Collector Configuration
+# Save this as: sources.yaml
+
+# ============================================================================
+# GITHUB CONFIGURATION
+# ============================================================================
+github:
+  enabled: true
+  
+  # Optional: Add your GitHub token for higher rate limits
+  # Get one at: https://github.com/settings/tokens
+  token: null  # or "ghp_your_token_here"
+  
+  # Search queries to run
+  # Syntax: https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests
+  queries:
+    - 'is:issue is:open label:"help wanted" created:>2024-01-01'
+    - 'is:issue is:open label:"good first issue" created:>2024-01-01'
+    - 'is:issue is:open label:"bug" comments:>10'
+    - 'is:issue is:open label:"enhancement" reactions:>5'
+    - 'is:issue is:open label:"question" created:>2024-01-01'
+    - 'is:issue is:open in:title "help" OR "problem" reactions:>3'
+    - 'is:issue is:open language:python label:"enhancement"'
+  
+  # Rate limit (requests per hour)
+  rate_limit: 60
+
+# ============================================================================
+# HACKERNEWS CONFIGURATION
+# ============================================================================
+hackernews:
+  enabled: true
+  
+  # Which story types to collect
+  # Options: askstories, showstories, topstories, newstories
+  endpoints:
+    - askstories    # Ask HN questions
+    - showstories   # Show HN projects
+  
+  # Minimum score threshold
+  min_score: 20
+  
+  # Maximum items to fetch per endpoint
+  max_items: 25
+
+# ============================================================================
+# REDDIT CONFIGURATION
+# ============================================================================
+reddit:
+  enabled: true
+  
+  # Subreddits to monitor
+  subreddits:
+    - programming
+    - learnprogramming
+    - artificial
+    - coding
+    - webdev
+    - Python
+    - javascript
+  
+  # Minimum upvotes threshold
+  min_upvotes: 50
+  
+  # Sort by: hot, new, top, rising
+  sort_by: hot
+  
+  # Maximum items per subreddit
+  max_items: 20
+
+# ============================================================================
+# RSS FEEDS (Coming Soon)
+# ============================================================================
+rss:
+  enabled: false
+  
+  feeds:
+    - url: 'https://arxiv.org/rss/cs.AI'
+      name: 'ArXiv AI Papers'
+    - url: 'https://news.ycombinator.com/rss'
+      name: 'HackerNews RSS'
+
+# ============================================================================
+# WEBHOOKS (Coming Soon)
+# ============================================================================
+webhooks:
+  enabled: false
+  port: 8080
+  secret: 'your-webhook-secret'
+
+# ============================================================================
+# COLLECTION BEHAVIOR
+# ============================================================================
+collection:
+  # How often to run collection (minutes)
+  interval_minutes: 15
+  
+  # Maximum items to collect per run
+  max_items_per_run: 100
+  
+  # Automatically create Akasha threads
+  auto_create_threads: true
+  
+  # Minimum priority score to create thread
+  # Score based on engagement, recency, keywords
+  min_priority_score: 5.0
+  
+  # Save collected items to database
+  save_to_database: true
+
+# ============================================================================
+# FILTERING & PRIORITIZATION
+# ============================================================================
+filters:
+  # High-value keywords (boost priority)
+  high_value_keywords:
+    - help
+    - problem
+    - bug
+    - issue
+    - question
+    - how to
+    - looking for
+    - need
+    - solve
+    - fix
+    - improve
+    - optimize
+  
+  # Low-value keywords (reduce priority)
+  low_value_keywords:
+    - spam
+    - advertisement
+    - promotion
+    - off-topic
+  
+  # Minimum content length (characters)
+  min_content_length: 50
+  
+  # Maximum content length (too long = complex)
+  max_content_length: 10000
+
+# ============================================================================
+# LOGGING
+# ============================================================================
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  file: collector.log
+  max_size_mb: 10
+  backup_count: 5
+
+# ============================================================================
+# ADVANCED OPTIONS
+# ============================================================================
+advanced:
+  # Enable duplicate detection
+  deduplicate: true
+  
+  # How long to remember collected items (hours)
+  memory_duration: 168  # 1 week
+  
+  # Retry failed collections
+  retry_on_error: true
+  max_retries: 3
+  
+  # Parallel collection (experimental)
+  parallel_collection: false
+  max_workers: 3
